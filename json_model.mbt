@@ -113,12 +113,17 @@ pub fn parse_response_json(text : String) -> Json raise ArgueError {
 }
 
 ///|
-pub fn framework_from_json(value : Json) -> NamedFramework raise ArgueError {
+pub fn framework_from_json(
+  value : Json,
+  limits~ : BuildLimits = BuildLimits::default(),
+) -> NamedFramework raise ArgueError {
+  limits.validate()
   let fields = json_object(value, "framework")
   check_fields(fields, ["arguments", "attacks"])
   let arguments = json_array(required(fields, "arguments"), "arguments")
   let attacks = json_array(required(fields, "attacks"), "attacks")
-  if arguments.length() > 100000 || attacks.length() > 1000000 {
+  if arguments.length() > limits.max_arguments ||
+    attacks.length() > limits.max_attacks {
     raise ArgueError("E_LIMIT: framework arrays exceed construction limits")
   }
   let names = []
@@ -140,7 +145,7 @@ pub fn framework_from_json(value : Json) -> NamedFramework raise ArgueError {
       ),
     )
   }
-  NamedFramework::new(names, edges)
+  NamedFramework::new(names, edges, limits~)
 }
 
 ///|

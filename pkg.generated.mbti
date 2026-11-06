@@ -20,7 +20,9 @@ pub fn cli_help() -> String
 
 pub fn compose_frameworks(Array[NamedFramework]) -> ComposedFramework raise ArgueError
 
-pub fn framework_from_json(Json) -> NamedFramework raise ArgueError
+pub fn create_framework(Int32, Array[(Int32, Int32)], limits? : BuildLimits) -> Framework raise ArgueError
+
+pub fn framework_from_json(Json, limits? : BuildLimits) -> NamedFramework raise ArgueError
 
 pub fn labelling_from_json(NamedFramework, Json) -> LabellingAudit raise ArgueError
 

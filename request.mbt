@@ -58,17 +58,27 @@ fn string_array(
 
 ///|
 fn request_model(fields : Map[String, Json]) -> NamedFramework raise ArgueError {
+  let limits = match fields.get("buildLimits") {
+    None => BuildLimits::default()
+    Some(value) => build_limits_from_json(value)
+  }
   match (fields.get("framework"), fields.get("source")) {
     (Some(value), None) => {
       if fields.contains("inputFormat") {
         raise ArgueError("E_SCHEMA: inputFormat requires source text")
       }
-      framework_from_json(value)
+      framework_from_json(value, limits~)
     }
     (None, Some(value)) => {
       let source = json_string(value, "source")
       let format = json_string(required(fields, "inputFormat"), "inputFormat")
-      parse_framework(source, format)
+      if format == "json" {
+        framework_from_json(parse_json_text(source), limits~)
+      } else {
+        let model = parse_framework(source, format)
+        limits.check(model.names, model.graph.edge_count())
+        model
+      }
     }
     _ =>
       raise ArgueError("E_SCHEMA: provide exactly one of framework and source")
@@ -94,7 +104,9 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
   let fields = json_object(value, "request")
   ignore(json_int(required(fields, "version"), 1, 1, "version"))
   let operation_name = json_string(required(fields, "operation"), "operation")
-  let allowed = ["version", "operation", "framework", "source", "inputFormat"]
+  let allowed = [
+    "version", "operation", "framework", "source", "inputFormat", "buildLimits",
+  ]
   let has_search = [
     "solve", "query", "audit", "compare", "condition", "compare-semantics", "explain",
     "decide",
