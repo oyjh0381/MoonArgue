@@ -77,15 +77,36 @@ pub fn Condensation::component_of(Self, Int32) -> Int32 raise ArgueError
 pub fn Condensation::graph(Self) -> Framework
 pub fn Condensation::groups(Self) -> Array[Array[Int32]]
 
+pub struct DefenceCertificate {
+  // private fields
+}
+pub fn DefenceCertificate::is_defended(Self) -> Bool
+pub fn DefenceCertificate::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn DefenceCertificate::unanswered(Self) -> Array[Int32]
+pub fn DefenceCertificate::witnesses(Self) -> Array[(Int32, Int32)]
+
+pub struct ExtensionAudit {
+  // private fields
+}
+pub fn ExtensionAudit::conflicts(Self) -> Array[(Int32, Int32)]
+pub fn ExtensionAudit::larger_extension(Self) -> ArgumentSet?
+pub fn ExtensionAudit::omitted_defended(Self) -> Array[Int32]
+pub fn ExtensionAudit::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn ExtensionAudit::uncovered(Self) -> Array[Int32]
+pub fn ExtensionAudit::undefended(Self) -> Array[(Int32, Int32)]
+pub fn ExtensionAudit::verdict(Self) -> Verdict
+
 pub struct Framework {
   // private fields
 }
 pub fn Framework::admissible(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::attacked_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::attackers(Self, Int32) -> Array[Int32] raise ArgueError
+pub fn Framework::audit_extension(Self, ArgumentSet, Semantics, limits? : SearchLimits) -> ExtensionAudit raise ArgueError
 pub fn Framework::components(Self) -> Array[Array[Int32]]
 pub fn Framework::condensation(Self) -> Condensation
 pub fn Framework::conflict_free(Self, ArgumentSet) -> Bool raise ArgueError
+pub fn Framework::defence_certificate(Self, ArgumentSet, Int32) -> DefenceCertificate raise ArgueError
 pub fn Framework::defended_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::edge_count(Self) -> Int32
 pub fn Framework::edges(Self) -> Array[(Int32, Int32)]
