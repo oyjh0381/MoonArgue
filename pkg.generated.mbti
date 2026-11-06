@@ -8,6 +8,8 @@ import {
 // Values
 pub fn canonical_json(Json) -> String raise ArgueError
 
+pub fn certificate_from_json(NamedFramework, Json) -> GroundedCertificate raise ArgueError
+
 pub fn changes_from_json(Json) -> Array[GraphChange] raise ArgueError
 
 pub fn changes_to_json(Array[GraphChange]) -> Json
@@ -80,6 +82,13 @@ pub fn ArgumentSet::union(Self, Self) -> Self raise ArgueError
 pub fn ArgumentSet::universe(Self) -> Int32
 pub fn ArgumentSet::with_member(Self, Int32) -> Self raise ArgueError
 pub fn ArgumentSet::without_member(Self, Int32) -> Self raise ArgueError
+
+pub struct CertificateCheck {
+  // private fields
+}
+pub fn CertificateCheck::is_valid(Self) -> Bool
+pub fn CertificateCheck::issues(Self) -> Array[(Int32, String)]
+pub fn CertificateCheck::to_json(Self) -> Json raise ArgueError
 
 pub struct CommandPlan {
   // private fields
@@ -200,6 +209,12 @@ pub(all) struct GraphSummary {
 }
 pub fn GraphSummary::to_json(Self) -> Json
 
+pub struct GroundedCertificate {
+  // private fields
+}
+pub fn GroundedCertificate::check(Self) -> CertificateCheck
+pub fn GroundedCertificate::to_json(Self) -> Json raise ArgueError
+
 pub(all) struct GroundedReason {
   argument : Int32
   label : Label
@@ -210,6 +225,7 @@ pub(all) struct GroundedReason {
 pub struct GroundedTrace {
   // private fields
 }
+pub fn GroundedTrace::certificate(Self, NamedFramework) -> GroundedCertificate raise ArgueError
 pub fn GroundedTrace::defence(Self, Int32) -> Array[(Int32, Int32)] raise ArgueError
 pub fn GroundedTrace::labels(Self) -> Array[Label]
 pub fn GroundedTrace::reason(Self, Int32) -> GroundedReason raise ArgueError
