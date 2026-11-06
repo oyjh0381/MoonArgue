@@ -112,6 +112,10 @@ pub fn JsonlSession::push_line(
   line : String,
 ) -> Unit raise ArgueError {
   self.require_open()
+  errdefer {
+    self.state = SessionFailed
+    self.responses.clear()
+  }
   self.lines = self.lines + 1
   if line.length() > self.limits.max_line_units {
     self.abort("E_LIMIT: JSONL physical line exceeds limit")

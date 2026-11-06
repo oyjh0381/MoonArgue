@@ -36,7 +36,13 @@ extern "js" fn host_exit(code : Int32) -> Unit =
 
 ///|
 fn read_document(path : String) -> String raise @argue.ArgueError {
-  let envelope = @argue.parse_json_text(host_read(path))
+  let envelope = @json.parse(
+    host_read(path),
+    max_nesting_depth=8,
+    reject_duplicate_keys=true,
+  ) catch {
+    _ => raise @argue.ArgueError("E_IO: malformed host envelope")
+  }
   match envelope {
     Object(fields) =>
       match fields.get("text") {
@@ -67,8 +73,9 @@ fn run() -> Unit raise @argue.ArgueError {
         None => None
       }
       let response = plan.execute_text(primary, auxiliary)
+      let code = @argue.response_exit_code(response)
       println(response)
-      host_exit(@argue.response_exit_code(response))
+      host_exit(code)
     }
   }
 }

@@ -183,16 +183,18 @@ pub fn CommandPlan::execute_text(
   }
   if self.operation == "jsonl" {
     let result = process_jsonl(primary)
-    return execution(
-        Json::object(
-          Map([
-            ("jsonl", Json::string(result.output())),
-            ("summary", result.summary()),
-          ]),
-        ),
-        result.incomplete == 0 && result.errors == 0,
-      )
-      |> canonical_json
+    let envelope = execution(
+      Json::object(
+        Map([
+          ("jsonl", Json::string(result.output())),
+          ("summary", result.summary()),
+        ]),
+      ),
+      result.incomplete == 0 && result.errors == 0,
+    )
+    let fields = json_object(envelope, "JSONL response")
+    fields["ok"] = Json::boolean(result.errors == 0)
+    return canonical_json(Json::object(fields))
   }
   let fields = self.fields.copy()
   fields["source"] = Json::string(primary)
@@ -215,7 +217,7 @@ pub fn CommandPlan::execute_text(
 
 ///|
 pub fn response_exit_code(text : String) -> Int32 raise ArgueError {
-  let fields = json_object(parse_json_text(text), "response")
+  let fields = json_object(parse_response_json(text), "response")
   match required(fields, "ok") {
     False => 1
     True =>

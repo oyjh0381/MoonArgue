@@ -1,5 +1,6 @@
 ///|
 pub struct ExtensionAudit {
+  priv graph : Framework
   priv semantics : Semantics
   priv verdict : Verdict
   priv members : ArgumentSet
@@ -115,6 +116,7 @@ pub fn Framework::audit_extension(
       }
   }
   {
+    graph: self,
     semantics,
     verdict,
     members: clone_set(members),
@@ -131,6 +133,10 @@ pub fn ExtensionAudit::to_json(
   self : ExtensionAudit,
   model : NamedFramework,
 ) -> Json raise ArgueError {
+  if model.graph.size() != self.graph.size() ||
+    model.graph.attacks != self.graph.attacks {
+    raise ArgueError("E_FRAMEWORK: audit and identity map differ")
+  }
   model.graph.require_set(self.members)
   let conflicts = []
   for edge in self.conflicts {
@@ -163,6 +169,7 @@ pub fn ExtensionAudit::to_json(
 
 ///|
 pub struct DefenceCertificate {
+  priv graph : Framework
   priv members : ArgumentSet
   priv node : Int32
   priv pairs : Array[(Int32, Int32)]
@@ -192,7 +199,7 @@ pub fn Framework::defence_certificate(
       None => unanswered.push(attacker)
     }
   }
-  { members: clone_set(members), node, pairs, unanswered, }
+  { graph: self, members: clone_set(members), node, pairs, unanswered, }
 }
 
 ///|
@@ -219,6 +226,10 @@ pub fn DefenceCertificate::to_json(
   self : DefenceCertificate,
   model : NamedFramework,
 ) -> Json raise ArgueError {
+  if model.graph.size() != self.graph.size() ||
+    model.graph.attacks != self.graph.attacks {
+    raise ArgueError("E_FRAMEWORK: defence certificate and identity map differ")
+  }
   let pairs = []
   for pair in self.pairs {
     pairs.push(

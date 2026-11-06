@@ -25,6 +25,7 @@ pub fn Verdict::name(self : Verdict) -> String {
 
 ///|
 pub struct Acceptance {
+  priv graph : Framework
   priv node : Int32
   priv credulous : Verdict
   priv skeptical : Verdict
@@ -92,7 +93,7 @@ pub fn SearchReport::query(
   } else {
     Yes
   }
-  { node, credulous, skeptical, witness, counterexample, }
+  { graph: self.graph, node, credulous, skeptical, witness, counterexample, }
 }
 
 ///|

@@ -102,6 +102,17 @@ pub fn parse_json_text(text : String) -> Json raise ArgueError {
 }
 
 ///|
+/// Responses may be larger than requests; keep this boundary separate.
+pub fn parse_response_json(text : String) -> Json raise ArgueError {
+  if text.length() > 16000000 {
+    raise ArgueError("E_LIMIT: response exceeds sixteen million UTF-16 units")
+  }
+  @json.parse(text, max_nesting_depth=64, reject_duplicate_keys=true) catch {
+    _ => raise ArgueError("E_RESPONSE: malformed response JSON")
+  }
+}
+
+///|
 pub fn framework_from_json(value : Json) -> NamedFramework raise ArgueError {
   let fields = json_object(value, "framework")
   check_fields(fields, ["arguments", "attacks"])

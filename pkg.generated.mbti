@@ -36,6 +36,8 @@ pub fn parse_query_mode(String) -> QueryMode raise ArgueError
 
 pub fn parse_request(String) -> Request raise ArgueError
 
+pub fn parse_response_json(String) -> Json raise ArgueError
+
 pub fn parse_semantics(String) -> Semantics raise ArgueError
 
 pub fn parse_tgf(String) -> NamedFramework raise ArgueError

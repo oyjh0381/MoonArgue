@@ -36,6 +36,10 @@ pub fn Acceptance::to_json(
   self : Acceptance,
   model : NamedFramework,
 ) -> Json raise ArgueError {
+  if model.graph.size() != self.graph.size() ||
+    model.graph.attacks != self.graph.attacks {
+    raise ArgueError("E_FRAMEWORK: acceptance and identity map differ")
+  }
   Json::object(
     Map([
       ("argument", Json::string(model.name(self.node))),
