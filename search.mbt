@@ -29,6 +29,7 @@ pub enum Completion {
   Exhaustive
   StepLimit
   ExtensionLimit
+  WitnessFound
 } derive(Eq, Debug)
 
 ///|
@@ -43,6 +44,7 @@ pub fn Completion::name(self : Completion) -> String {
     Exhaustive => "exhaustive"
     StepLimit => "step-limit"
     ExtensionLimit => "extension-limit"
+    WitnessFound => "witness-found"
   }
 }
 
@@ -118,10 +120,11 @@ fn Framework::can_include(
 ///|
 /// Iterative conflict-pruned enumeration; no call-stack growth with graph depth.
 /// Preferred results are withheld unless the entire complete family is known.
-pub fn Framework::solve(
+fn Framework::solve_internal(
   self : Framework,
   semantics : Semantics,
   limits~ : SearchLimits = SearchLimits::default(),
+  goal~ : (Int32, Bool)? = None,
 ) -> SearchReport raise ArgueError {
   limits.validate()
   if semantics == Grounded {
@@ -173,6 +176,14 @@ pub fn Framework::solve(
           break
         }
         candidates.push(clone_set(selected))
+        match goal {
+          Some((node, included)) =>
+            if selected.member_unchecked(node) == included {
+              completion = WitnessFound
+              break
+            }
+          None => ()
+        }
       }
       depth = depth - 1
     } else if phases[depth] == 0 {
@@ -236,4 +247,13 @@ pub fn Framework::solve(
     results,
     statistics: { steps, leaves, conflicts_pruned: pruned, },
   }
+}
+
+///|
+pub fn Framework::solve(
+  self : Framework,
+  semantics : Semantics,
+  limits~ : SearchLimits = SearchLimits::default(),
+) -> SearchReport raise ArgueError {
+  self.solve_internal(semantics, limits~)
 }
