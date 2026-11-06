@@ -15,6 +15,9 @@ priv enum RequestOperation {
   CertificateRequest
   VerifyCertificateRequest(Json)
   VerifyFamilyRequest(Json)
+  ExplainRequest(String)
+  DecideRequest(String, QueryMode)
+  LabellingRequest(Json)
 }
 
 ///|
@@ -93,7 +96,8 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
   let operation_name = json_string(required(fields, "operation"), "operation")
   let allowed = ["version", "operation", "framework", "source", "inputFormat"]
   let has_search = [
-    "solve", "query", "audit", "compare", "condition", "compare-semantics",
+    "solve", "query", "audit", "compare", "condition", "compare-semantics", "explain",
+    "decide",
   ].contains(operation_name)
   if has_search {
     for key in ["semantics", "limits", "strategy"] {
@@ -101,6 +105,12 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
     }
   }
   match operation_name {
+    "decide" => {
+      allowed.push("argument")
+      allowed.push("mode")
+    }
+    "explain" => allowed.push("argument")
+    "review-labelling" => allowed.push("claim")
     "condition" => {
       allowed.push("required")
       allowed.push("forbidden")
@@ -149,6 +159,14 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
     raise ArgueError("E_SCHEMA: strategy applies only to solve and query")
   }
   let operation = match operation_name {
+    "decide" =>
+      DecideRequest(
+        json_string(required(fields, "argument"), "argument"),
+        parse_query_mode(json_string(required(fields, "mode"), "mode")),
+      )
+    "explain" =>
+      ExplainRequest(json_string(required(fields, "argument"), "argument"))
+    "review-labelling" => LabellingRequest(required(fields, "claim"))
     "condition" =>
       ConditionRequest(
         string_array(required(fields, "required"), "required"),
@@ -212,6 +230,21 @@ fn execution(payload : Json, complete : Bool) -> Json {
 pub fn Request::execute(self : Request) -> Json raise ArgueError {
   let model = self.model
   match self.operation {
+    DecideRequest(name, mode) => {
+      let decision = model.graph.decide(
+        model.require(name),
+        self.semantics,
+        mode,
+        limits=self.limits,
+      )
+      execution(decision.to_json(model), decision.is_decisive())
+    }
+    ExplainRequest(name) => {
+      let explanation = model.explain(name, self.semantics, limits=self.limits)
+      execution(explanation.to_json(), explanation.is_exhaustive())
+    }
+    LabellingRequest(value) =>
+      execution(labelling_from_json(model, value).to_json(model), true)
     ConditionRequest(yes, no) => {
       let required = ArgumentSet::from_nodes(
         model.graph.size(),

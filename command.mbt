@@ -63,7 +63,9 @@ pub fn plan_command(args : Array[String]) -> CommandPlan raise ArgueError {
   let operation = args[0]
   if ![
       "request", "solve", "query", "grounded", "analyze", "convert", "audit", "defence",
-      "reach", "patch", "compare",
+      "reach", "patch", "compare", "condition", "compare-semantics", "certificate",
+      "verify-certificate", "verify-family", "review-labelling", "explain", "decide",
+      "jsonl",
     ].contains(operation) {
     raise ArgueError("E_OPTION: unknown command")
   }
@@ -102,17 +104,27 @@ pub fn plan_command(args : Array[String]) -> CommandPlan raise ArgueError {
       "--strategy" => fields["strategy"] = Json::string(value)
       "--argument" => fields["argument"] = Json::string(value)
       "--members" => fields["members"] = parse_json_text(value)
+      "--required" => fields["required"] = parse_json_text(value)
+      "--forbidden" => fields["forbidden"] = parse_json_text(value)
+      "--right-semantics" => fields["rightSemantics"] = Json::string(value)
+      "--mode" => fields["mode"] = Json::string(value)
       "--to" => fields["outputFormat"] = Json::string(value)
       "--max-steps" => limits["maxSteps"] = jint(decimal_option(value))
       "--max-extensions" =>
         limits["maxExtensions"] = jint(decimal_option(value))
       "--max-arguments" => limits["maxArguments"] = jint(decimal_option(value))
-      "--changes" | "--other" => {
+      "--changes" | "--other" | "--claim" => {
         if auxiliary is Some(_) {
           raise ArgueError("E_OPTION: auxiliary file specified twice")
         }
         if (option == "--changes" && operation != "patch") ||
-          (option == "--other" && operation != "compare") {
+          (option == "--other" && operation != "compare") ||
+          (
+            option == "--claim" &&
+            !["verify-certificate", "verify-family", "review-labelling"].contains(
+              operation,
+            )
+          ) {
           raise ArgueError("E_OPTION: auxiliary file does not match command")
         }
         auxiliary = Some(value)
@@ -121,13 +133,16 @@ pub fn plan_command(args : Array[String]) -> CommandPlan raise ArgueError {
       _ => raise ArgueError("E_OPTION: unknown option")
     }
   }
-  if operation == "request" && !seen.is_empty() {
+  if (operation == "request" || operation == "jsonl") && !seen.is_empty() {
     raise ArgueError("E_OPTION: request command accepts no overrides")
   }
   if seen.contains("--other-format") && operation != "compare" {
     raise ArgueError("E_OPTION: other-format requires compare")
   }
-  if (operation == "patch" || operation == "compare") && auxiliary is None {
+  if [
+      "patch", "compare", "verify-certificate", "verify-family", "review-labelling",
+    ].contains(operation) &&
+    auxiliary is None {
     raise ArgueError("E_OPTION: auxiliary file is required")
   }
   if auxiliary == Some("-") && input == "-" {
@@ -166,6 +181,19 @@ pub fn CommandPlan::execute_text(
   if self.operation == "request" {
     return process_request(primary)
   }
+  if self.operation == "jsonl" {
+    let result = process_jsonl(primary)
+    return execution(
+        Json::object(
+          Map([
+            ("jsonl", Json::string(result.output())),
+            ("summary", result.summary()),
+          ]),
+        ),
+        result.incomplete == 0 && result.errors == 0,
+      )
+      |> canonical_json
+  }
   let fields = self.fields.copy()
   fields["source"] = Json::string(primary)
   match (self.auxiliary, auxiliary) {
@@ -173,6 +201,10 @@ pub fn CommandPlan::execute_text(
     (Some(_), Some(text)) =>
       if self.operation == "patch" {
         fields["changes"] = parse_json_text(text)
+      } else if ["verify-certificate", "verify-family", "review-labelling"].contains(
+          self.operation,
+        ) {
+        fields["claim"] = parse_json_text(text)
       } else {
         fields["other"] = parse_framework(text, self.auxiliary_format).to_json()
       }

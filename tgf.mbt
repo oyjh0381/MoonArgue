@@ -117,6 +117,7 @@ pub fn NamedFramework::serialize(
   match format {
     "json" => canonical_json(self.to_json())
     "apx" => self.to_apx()
+    "dot" => self.to_dot()
     "tgf" => self.to_tgf()
     _ => raise ArgueError("E_FORMAT: expected json, apx or tgf")
   }
