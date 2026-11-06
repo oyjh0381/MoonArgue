@@ -272,6 +272,13 @@ pub fn GroundedTrace::settlement_order(Self) -> Array[Int32]
 pub fn GroundedTrace::to_json(Self, NamedFramework) -> Json raise ArgueError
 pub fn GroundedTrace::verify(Self) -> Bool raise ArgueError
 
+pub struct JsonlFramer {
+  // private fields
+}
+pub fn JsonlFramer::finish(Self) -> JsonlResult raise ArgueError
+pub fn JsonlFramer::new(limits? : JsonlLimits) -> Self raise ArgueError
+pub fn JsonlFramer::push(Self, String) -> Unit raise ArgueError
+
 pub(all) struct JsonlLimits {
   max_records : Int32
   max_line_units : Int32
