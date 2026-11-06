@@ -8,6 +8,10 @@ import {
 // Values
 pub fn canonical_json(Json) -> String raise ArgueError
 
+pub fn changes_from_json(Json) -> Array[GraphChange] raise ArgueError
+
+pub fn changes_to_json(Array[GraphChange]) -> Json
+
 pub fn framework_from_json(Json) -> NamedFramework raise ArgueError
 
 pub fn parse_apx(String) -> NamedFramework raise ArgueError
@@ -140,6 +144,13 @@ pub fn Framework::transpose(Self) -> Self
 pub fn Framework::unattacked(Self) -> Array[Int32]
 pub fn Framework::without(Self, Array[Int32]) -> Subframework raise ArgueError
 
+pub enum GraphChange {
+  AddArgument(String)
+  RemoveArgument(String)
+  AddAttack(String, String)
+  RemoveAttack(String, String)
+}
+
 pub(all) struct GraphSummary {
   arguments : Int32
   attacks : Int32
@@ -195,6 +206,7 @@ pub fn NamedFramework::name(Self, Int32) -> String raise ArgueError
 pub fn NamedFramework::named_edges(Self) -> Array[(String, String)]
 pub fn NamedFramework::names(Self) -> Array[String]
 pub fn NamedFramework::new(Array[String], Array[(String, String)]) -> Self raise ArgueError
+pub fn NamedFramework::patched(Self, Array[GraphChange]) -> Self raise ArgueError
 pub fn NamedFramework::query_name(Self, SearchReport, String) -> Acceptance raise ArgueError
 pub fn NamedFramework::renamed(Self, Array[String]) -> Self raise ArgueError
 pub fn NamedFramework::require(Self, String) -> Int32 raise ArgueError
