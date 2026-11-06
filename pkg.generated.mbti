@@ -115,6 +115,14 @@ pub fn Condensation::component_of(Self, Int32) -> Int32 raise ArgueError
 pub fn Condensation::graph(Self) -> Framework
 pub fn Condensation::groups(Self) -> Array[Array[Int32]]
 
+pub struct ConditionalReport {
+  // private fields
+}
+pub fn ConditionalReport::extensions(Self) -> Array[ArgumentSet]
+pub fn ConditionalReport::is_exhaustive(Self) -> Bool
+pub fn ConditionalReport::query(Self, Int32) -> Acceptance raise ArgueError
+pub fn ConditionalReport::to_json(Self, NamedFramework) -> Json raise ArgueError
+
 pub struct DefenceCertificate {
   // private fields
 }
@@ -134,6 +142,15 @@ pub fn ExtensionAudit::uncovered(Self) -> Array[Int32]
 pub fn ExtensionAudit::undefended(Self) -> Array[(Int32, Int32)]
 pub fn ExtensionAudit::verdict(Self) -> Verdict
 
+pub struct FamilyComparison {
+  // private fields
+}
+pub fn FamilyComparison::common(Self) -> Array[ArgumentSet]
+pub fn FamilyComparison::is_exhaustive(Self) -> Bool
+pub fn FamilyComparison::left_only(Self) -> Array[ArgumentSet]?
+pub fn FamilyComparison::right_only(Self) -> Array[ArgumentSet]?
+pub fn FamilyComparison::to_json(Self, NamedFramework) -> Json raise ArgueError
+
 pub struct Framework {
   // private fields
 }
@@ -142,6 +159,7 @@ pub fn Framework::ancestors(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::attacked_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::attackers(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::audit_extension(Self, ArgumentSet, Semantics, limits? : SearchLimits) -> ExtensionAudit raise ArgueError
+pub fn Framework::compare_semantics(Self, Semantics, Semantics, limits? : SearchLimits) -> FamilyComparison raise ArgueError
 pub fn Framework::components(Self) -> Array[Array[Int32]]
 pub fn Framework::condensation(Self) -> Condensation
 pub fn Framework::conflict_free(Self, ArgumentSet) -> Bool raise ArgueError
@@ -170,6 +188,7 @@ pub fn Framework::set_from_labels(Self, Array[Label]) -> ArgumentSet raise Argue
 pub fn Framework::size(Self) -> Int32
 pub fn Framework::solve(Self, Semantics, limits? : SearchLimits) -> SearchReport raise ArgueError
 pub fn Framework::solve_components(Self, Semantics, limits? : SearchLimits) -> SearchReport raise ArgueError
+pub fn Framework::solve_conditioned(Self, Semantics, ArgumentSet, ArgumentSet, limits? : SearchLimits) -> ConditionalReport raise ArgueError
 pub fn Framework::strong_components(Self) -> Array[Array[Int32]]
 pub fn Framework::summary(Self) -> GraphSummary
 pub fn Framework::targets(Self, Int32) -> Array[Int32] raise ArgueError
@@ -302,6 +321,7 @@ pub fn SearchLimits::validate(Self) -> Unit raise ArgueError
 pub struct SearchReport {
   // private fields
 }
+pub fn SearchReport::compare_family(Self, Self) -> FamilyComparison raise ArgueError
 pub fn SearchReport::completion(Self) -> Completion
 pub fn SearchReport::extension_count(Self) -> Int32
 pub fn SearchReport::extensions(Self) -> Array[ArgumentSet]
