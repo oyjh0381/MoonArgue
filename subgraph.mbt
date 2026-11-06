@@ -12,17 +12,23 @@ pub fn Framework::induced(
   self : Framework,
   nodes : Array[Int32],
 ) -> Subframework raise ArgueError {
-  let selected = ArgumentSet::from_nodes(self.size(), nodes)
-  let ordered = selected.nodes()
+  let ordered = nodes.copy()
+  ordered.sort()
   let local_index : Map[Int32, Int32] = Map([])
   for i = 0; i < ordered.length(); i = i + 1 {
+    self.require_node(ordered[i])
+    if local_index.contains(ordered[i]) {
+      raise ArgueError("E_DUPLICATE: repeated induced argument")
+    }
     local_index[ordered[i]] = i
   }
   let edges = []
-  for edge in self.attacks {
-    match (local_index.get(edge.0), local_index.get(edge.1)) {
-      (Some(a), Some(b)) => edges.push((a, b))
-      _ => ()
+  for source in ordered {
+    for target in self.outgoing[source] {
+      match local_index.get(target) {
+        Some(b) => edges.push((local_index[source], b))
+        None => ()
+      }
     }
   }
   {
@@ -121,8 +127,12 @@ pub fn Framework::solve_components(
   if semantics == Grounded {
     return self.solve(Grounded, limits~)
   }
+  if self.is_stable(self.grounded_set()) {
+    return self.solve(semantics, limits~)
+  }
   let groups = self.components()
   let mut family = [ArgumentSet::empty(self.size())]
+  let forced_nodes = []
   let mut total_steps = 0
   let mut total_leaves = 0
   let mut total_pruned = 0
@@ -161,6 +171,13 @@ pub fn Framework::solve_components(
         },
       }
     }
+    if result.results.length() == 1 {
+      for node in result.results[0].nodes() {
+        forced_nodes.push(part.original(node))
+      }
+      total_steps = total_steps + 1
+      continue
+    }
     let combined = []
     for left in family {
       for right in result.results {
@@ -187,6 +204,13 @@ pub fn Framework::solve_components(
   // Partial component products are not full-framework extensions.
   if completion != Exhaustive {
     family = []
+  } else {
+    let forced = ArgumentSet::from_nodes(self.size(), forced_nodes)
+    let joined = []
+    for candidate in family {
+      joined.push(candidate.union(forced))
+    }
+    family = joined
   }
   {
     graph: self,

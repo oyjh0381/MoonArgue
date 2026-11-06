@@ -30,7 +30,9 @@ fn valid_name(name : String) -> Bool {
 pub fn NamedFramework::new(
   names : Array[String],
   attacks : Array[(String, String)],
+  limits~ : BuildLimits = BuildLimits::default(),
 ) -> NamedFramework raise ArgueError {
+  limits.check(names, attacks.length())
   if names.length() > 100000 || attacks.length() > 1000000 {
     raise ArgueError("E_LIMIT: graph size exceeds construction limits")
   }

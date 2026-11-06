@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn build_limits_from_json(Json) -> BuildLimits raise ArgueError
+
 pub fn canonical_json(Json) -> String raise ArgueError
 
 pub fn certificate_from_json(NamedFramework, Json) -> GroundedCertificate raise ArgueError
@@ -101,6 +103,17 @@ pub fn ArgumentSet::union(Self, Self) -> Self raise ArgueError
 pub fn ArgumentSet::universe(Self) -> Int32
 pub fn ArgumentSet::with_member(Self, Int32) -> Self raise ArgueError
 pub fn ArgumentSet::without_member(Self, Int32) -> Self raise ArgueError
+
+pub(all) struct BuildLimits {
+  max_arguments : Int32
+  max_attacks : Int32
+  max_identity_units : Int32
+  max_total_identity_units : Int32
+}
+pub fn BuildLimits::check(Self, Array[String], Int32) -> Unit raise ArgueError
+pub fn BuildLimits::default() -> Self
+pub fn BuildLimits::to_json(Self) -> Json
+pub fn BuildLimits::validate(Self) -> Unit raise ArgueError
 
 pub struct CertificateCheck {
   // private fields
@@ -370,7 +383,7 @@ pub fn NamedFramework::induced_names(Self, Array[String]) -> Self raise ArgueErr
 pub fn NamedFramework::name(Self, Int32) -> String raise ArgueError
 pub fn NamedFramework::named_edges(Self) -> Array[(String, String)]
 pub fn NamedFramework::names(Self) -> Array[String]
-pub fn NamedFramework::new(Array[String], Array[(String, String)]) -> Self raise ArgueError
+pub fn NamedFramework::new(Array[String], Array[(String, String)], limits? : BuildLimits) -> Self raise ArgueError
 pub fn NamedFramework::patched(Self, Array[GraphChange]) -> Self raise ArgueError
 pub fn NamedFramework::query_name(Self, SearchReport, String) -> Acceptance raise ArgueError
 pub fn NamedFramework::renamed(Self, Array[String]) -> Self raise ArgueError
