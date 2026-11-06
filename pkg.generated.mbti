@@ -151,6 +151,13 @@ pub enum GraphChange {
   RemoveAttack(String, String)
 }
 
+pub struct GraphDiff {
+  // private fields
+}
+pub fn GraphDiff::changes(Self) -> Array[GraphChange]
+pub fn GraphDiff::is_structurally_equal(Self) -> Bool
+pub fn GraphDiff::to_json(Self) -> Json
+
 pub(all) struct GraphSummary {
   arguments : Int32
   attacks : Int32
@@ -198,7 +205,9 @@ pub struct NamedFramework {
   // private fields
 }
 pub fn NamedFramework::analysis_json(Self) -> Json raise ArgueError
+pub fn NamedFramework::compare_revision(Self, Self, Semantics, limits? : SearchLimits) -> RevisionComparison raise ArgueError
 pub fn NamedFramework::describe(Self, Array[Int32]) -> Array[String] raise ArgueError
+pub fn NamedFramework::diff(Self, Self) -> GraphDiff
 pub fn NamedFramework::find(Self, String) -> Int32?
 pub fn NamedFramework::framework(Self) -> Framework
 pub fn NamedFramework::induced_names(Self, Array[String]) -> Self raise ArgueError
@@ -224,6 +233,13 @@ pub fn Reachability::distance(Self, Int32) -> Int32? raise ArgueError
 pub fn Reachability::nodes(Self) -> Array[Int32]
 pub fn Reachability::path(Self, Int32) -> Array[Int32]? raise ArgueError
 pub fn Reachability::to_json(Self, NamedFramework) -> Json raise ArgueError
+
+pub struct RevisionComparison {
+  // private fields
+}
+pub fn RevisionComparison::diff(Self) -> GraphDiff
+pub fn RevisionComparison::is_exhaustive(Self) -> Bool
+pub fn RevisionComparison::to_json(Self) -> Json raise ArgueError
 
 pub(all) struct SearchLimits {
   max_arguments : Int32

@@ -53,13 +53,28 @@ pub fn SearchReport::to_json(
   model : NamedFramework,
 ) -> Json raise ArgueError {
   require_report_model(model, self)
+  require_renderable(self.graph)
   let extensions = []
+  let mut emitted = 0
   for extension in self.results {
+    emitted = emitted + extension.cardinality()
+    if emitted > 100000 {
+      raise ArgueError("E_LIMIT: report exceeds 100000 extension memberships")
+    }
     extensions.push(jstrings(model.describe(extension.nodes())))
   }
   let queries = []
   for node = 0; node < self.graph.size(); node = node + 1 {
-    queries.push(self.query(node).to_json(model))
+    let answer = self.query(node)
+    queries.push(
+      Json::object(
+        Map([
+          ("argument", Json::string(model.name(node))),
+          ("credulous", Json::string(answer.credulous.name())),
+          ("skeptical", Json::string(answer.skeptical.name())),
+        ]),
+      ),
+    )
   }
   Json::object(
     Map([
@@ -91,6 +106,7 @@ pub fn GroundedTrace::to_json(
     raise ArgueError("E_FRAMEWORK: grounded trace and identity map differ")
   }
   let reasons = []
+  require_renderable(self.graph)
   for node = 0; node < self.graph.size(); node = node + 1 {
     let witness = match self.witnesses[node] {
       Some(w) => Json::string(model.name(w))
