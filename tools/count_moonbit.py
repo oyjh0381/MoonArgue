@@ -9,7 +9,7 @@ import json
 import sys
 
 root = Path(__file__).resolve().parents[1]
-totals = {"production": 0, "tests": 0, "examples": 0}
+totals = {"production": 0, "tests": 0, "examples": 0, "host_binding": 0}
 files = []
 for path in sorted(root.rglob("*.mbt")):
     relative = path.relative_to(root)
@@ -27,7 +27,10 @@ for path in sorted(root.rglob("*.mbt")):
         text = line.strip()
         if text.startswith("//") or not text:
             continue
-        if "/*" in text or "*/" in text or text.startswith(("#|", "$|")):
+        if text.startswith(("#|", "$|")):
+            totals["host_binding"] += 1
+            continue
+        if "/*" in text or "*/" in text:
             raise SystemExit(f"Manual lexical review required: {relative}")
         if text.strip("{}[](),;"):
             count += 1

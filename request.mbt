@@ -10,6 +10,11 @@ priv enum RequestOperation {
   ReachRequest(String, Bool)
   PatchRequest(Array[GraphChange])
   CompareRequest(NamedFramework)
+  ConditionRequest(Array[String], Array[String])
+  FamilyCompareRequest(Semantics)
+  CertificateRequest
+  VerifyCertificateRequest(Json)
+  VerifyFamilyRequest(Json)
 }
 
 ///|
@@ -87,15 +92,25 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
   ignore(json_int(required(fields, "version"), 1, 1, "version"))
   let operation_name = json_string(required(fields, "operation"), "operation")
   let allowed = ["version", "operation", "framework", "source", "inputFormat"]
-  let has_search = ["solve", "query", "audit", "compare"].contains(
-    operation_name,
-  )
+  let has_search = [
+    "solve", "query", "audit", "compare", "condition", "compare-semantics",
+  ].contains(operation_name)
   if has_search {
     for key in ["semantics", "limits", "strategy"] {
       allowed.push(key)
     }
   }
   match operation_name {
+    "condition" => {
+      allowed.push("required")
+      allowed.push("forbidden")
+    }
+    "compare-semantics" => allowed.push("rightSemantics")
+    "verify-family" => {
+      allowed.push("claim")
+      allowed.push("limits")
+    }
+    "verify-certificate" => allowed.push("claim")
     "query" | "reach" => allowed.push("argument")
     "convert" => allowed.push("outputFormat")
     "audit" => allowed.push("members")
@@ -105,7 +120,7 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
     }
     "patch" => allowed.push("changes")
     "compare" => allowed.push("other")
-    "solve" | "grounded" | "analyze" => ()
+    "solve" | "grounded" | "analyze" | "certificate" => ()
     _ => raise ArgueError("E_OPERATION: unsupported operation")
   }
   if operation_name == "reach" {
@@ -129,10 +144,25 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
     raise ArgueError("E_STRATEGY: expected direct or components")
   }
   if fields.contains("strategy") &&
-    (operation_name == "audit" || operation_name == "compare") {
+    operation_name != "solve" &&
+    operation_name != "query" {
     raise ArgueError("E_SCHEMA: strategy applies only to solve and query")
   }
   let operation = match operation_name {
+    "condition" =>
+      ConditionRequest(
+        string_array(required(fields, "required"), "required"),
+        string_array(required(fields, "forbidden"), "forbidden"),
+      )
+    "compare-semantics" =>
+      FamilyCompareRequest(
+        parse_semantics(
+          json_string(required(fields, "rightSemantics"), "rightSemantics"),
+        ),
+      )
+    "certificate" => CertificateRequest
+    "verify-certificate" => VerifyCertificateRequest(required(fields, "claim"))
+    "verify-family" => VerifyFamilyRequest(required(fields, "claim"))
     "solve" => SolveRequest
     "query" =>
       QueryRequest(json_string(required(fields, "argument"), "argument"))
@@ -182,6 +212,43 @@ fn execution(payload : Json, complete : Bool) -> Json {
 pub fn Request::execute(self : Request) -> Json raise ArgueError {
   let model = self.model
   match self.operation {
+    ConditionRequest(yes, no) => {
+      let required = ArgumentSet::from_nodes(
+        model.graph.size(),
+        model.resolve(yes),
+      )
+      let forbidden = ArgumentSet::from_nodes(
+        model.graph.size(),
+        model.resolve(no),
+      )
+      let report = model.graph.solve_conditioned(
+        self.semantics,
+        required,
+        forbidden,
+        limits=self.limits,
+      )
+      execution(report.to_json(model), report.is_exhaustive())
+    }
+    FamilyCompareRequest(right) => {
+      let comparison = model.graph.compare_semantics(
+        self.semantics,
+        right,
+        limits=self.limits,
+      )
+      execution(comparison.to_json(model), comparison.is_exhaustive())
+    }
+    CertificateRequest =>
+      execution(model.graph.grounded_trace().certificate(model).to_json(), true)
+    VerifyCertificateRequest(value) =>
+      execution(certificate_from_json(model, value).check().to_json(), true)
+    VerifyFamilyRequest(value) => {
+      let verification = model.verify_family_json(value, limits=self.limits)
+      execution(
+        verification.to_json(),
+        verification.soundness != Unknown &&
+        verification.completeness != Unknown,
+      )
+    }
     SolveRequest | QueryRequest(_) => {
       let report = if self.strategy == "direct" {
         model.graph.solve(self.semantics, limits=self.limits)
