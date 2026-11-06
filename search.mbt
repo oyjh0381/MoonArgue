@@ -188,7 +188,7 @@ pub fn Framework::solve(
       depth = depth - 1
     }
   }
-  let results = if semantics != Preferred {
+  let mut results = if semantics != Preferred {
     candidates
   } else if completion != Exhaustive {
     []
@@ -197,6 +197,11 @@ pub fn Framework::solve(
     for candidate in candidates {
       let mut dominated = false
       for other in candidates {
+        if steps >= limits.max_steps {
+          completion = StepLimit
+          break
+        }
+        steps = steps + 1
         if !candidate.same_members(other) && candidate.subset_of(other) {
           dominated = true
           break
@@ -205,8 +210,14 @@ pub fn Framework::solve(
       if !dominated {
         maximal.push(candidate)
       }
+      if completion != Exhaustive {
+        break
+      }
     }
     maximal
+  }
+  if semantics == Preferred && completion != Exhaustive {
+    results = []
   }
   {
     graph: self,

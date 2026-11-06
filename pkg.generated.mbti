@@ -76,6 +76,7 @@ pub fn Framework::grounded(Self) -> Array[Label]
 pub fn Framework::grounded_set(Self) -> ArgumentSet
 pub fn Framework::grounded_trace(Self) -> GroundedTrace
 pub fn Framework::has_attack(Self, Int32, Int32) -> Bool raise ArgueError
+pub fn Framework::induced(Self, Array[Int32]) -> Subframework raise ArgueError
 pub fn Framework::is_acyclic(Self) -> Bool
 pub fn Framework::is_complete(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::is_stable(Self, ArgumentSet) -> Bool raise ArgueError
@@ -87,11 +88,13 @@ pub fn Framework::self_attacking(Self) -> Array[Int32]
 pub fn Framework::set_from_labels(Self, Array[Label]) -> ArgumentSet raise ArgueError
 pub fn Framework::size(Self) -> Int32
 pub fn Framework::solve(Self, Semantics, limits? : SearchLimits) -> SearchReport raise ArgueError
+pub fn Framework::solve_components(Self, Semantics, limits? : SearchLimits) -> SearchReport raise ArgueError
 pub fn Framework::strong_components(Self) -> Array[Array[Int32]]
 pub fn Framework::targets(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::topological_order(Self) -> Array[Int32]?
 pub fn Framework::transpose(Self) -> Self
 pub fn Framework::unattacked(Self) -> Array[Int32]
+pub fn Framework::without(Self, Array[Int32]) -> Subframework raise ArgueError
 
 pub(all) struct GroundedReason {
   argument : Int32
@@ -124,6 +127,7 @@ pub struct NamedFramework {
 pub fn NamedFramework::describe(Self, Array[Int32]) -> Array[String] raise ArgueError
 pub fn NamedFramework::find(Self, String) -> Int32?
 pub fn NamedFramework::framework(Self) -> Framework
+pub fn NamedFramework::induced_names(Self, Array[String]) -> Self raise ArgueError
 pub fn NamedFramework::name(Self, Int32) -> String raise ArgueError
 pub fn NamedFramework::named_edges(Self) -> Array[(String, String)]
 pub fn NamedFramework::names(Self) -> Array[String]
@@ -172,6 +176,16 @@ pub fn Semantics::equal(Self, Self) -> Bool
 pub fn Semantics::name(Self) -> String
 pub fn Semantics::not_equal(Self, Self) -> Bool
 pub fn Semantics::to_repr(Self) -> @debug.Repr
+
+pub struct Subframework {
+  // private fields
+}
+pub fn Subframework::framework(Self) -> Framework
+pub fn Subframework::lift(Self, ArgumentSet) -> ArgumentSet raise ArgueError
+pub fn Subframework::local_node(Self, Int32) -> Int32?
+pub fn Subframework::original(Self, Int32) -> Int32 raise ArgueError
+pub fn Subframework::original_nodes(Self) -> Array[Int32]
+pub fn Subframework::project(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 
 pub enum Verdict {
   Yes
