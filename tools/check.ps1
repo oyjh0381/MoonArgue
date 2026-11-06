@@ -9,6 +9,12 @@ $overrides = @{
 }
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
+    if (-not $PathShimDirectory -and [Environment]::OSVersion.Platform -eq 'Win32NT') {
+        $PathShimDirectory = Join-Path (Get-Location) '_build\windows-path-shims'
+        if (-not (Test-Path -LiteralPath (Join-Path $PathShimDirectory 'moonc.exe'))) {
+            & (Join-Path $PSScriptRoot 'windows\build-shim.ps1') | Out-Host
+        }
+    }
     if ($PathShimDirectory) {
         foreach ($key in $overrides.Keys) {
             $candidate = Join-Path $PathShimDirectory $overrides[$key]
