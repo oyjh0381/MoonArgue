@@ -100,14 +100,17 @@ pub struct Framework {
   // private fields
 }
 pub fn Framework::admissible(Self, ArgumentSet) -> Bool raise ArgueError
+pub fn Framework::ancestors(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::attacked_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::attackers(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::audit_extension(Self, ArgumentSet, Semantics, limits? : SearchLimits) -> ExtensionAudit raise ArgueError
 pub fn Framework::components(Self) -> Array[Array[Int32]]
 pub fn Framework::condensation(Self) -> Condensation
 pub fn Framework::conflict_free(Self, ArgumentSet) -> Bool raise ArgueError
+pub fn Framework::cycle_witness(Self) -> Array[Int32]?
 pub fn Framework::defence_certificate(Self, ArgumentSet, Int32) -> DefenceCertificate raise ArgueError
 pub fn Framework::defended_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
+pub fn Framework::descendants(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::edge_count(Self) -> Int32
 pub fn Framework::edges(Self) -> Array[(Int32, Int32)]
 pub fn Framework::grounded(Self) -> Array[Label]
@@ -115,6 +118,7 @@ pub fn Framework::grounded_set(Self) -> ArgumentSet
 pub fn Framework::grounded_trace(Self) -> GroundedTrace
 pub fn Framework::has_attack(Self, Int32, Int32) -> Bool raise ArgueError
 pub fn Framework::induced(Self, Array[Int32]) -> Subframework raise ArgueError
+pub fn Framework::influence_cone(Self, Int32) -> Subframework raise ArgueError
 pub fn Framework::is_acyclic(Self) -> Bool
 pub fn Framework::is_complete(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::is_stable(Self, ArgumentSet) -> Bool raise ArgueError
@@ -122,17 +126,36 @@ pub fn Framework::isolated(Self) -> Array[Int32]
 pub fn Framework::labelling(Self, ArgumentSet) -> Array[Label] raise ArgueError
 pub fn Framework::new(Int32, Array[(Int32, Int32)]) -> Result[Self, String]
 pub fn Framework::range_of(Self, ArgumentSet) -> ArgumentSet raise ArgueError
+pub fn Framework::reachability(Self, Int32, reverse? : Bool) -> Reachability raise ArgueError
 pub fn Framework::self_attacking(Self) -> Array[Int32]
 pub fn Framework::set_from_labels(Self, Array[Label]) -> ArgumentSet raise ArgueError
 pub fn Framework::size(Self) -> Int32
 pub fn Framework::solve(Self, Semantics, limits? : SearchLimits) -> SearchReport raise ArgueError
 pub fn Framework::solve_components(Self, Semantics, limits? : SearchLimits) -> SearchReport raise ArgueError
 pub fn Framework::strong_components(Self) -> Array[Array[Int32]]
+pub fn Framework::summary(Self) -> GraphSummary
 pub fn Framework::targets(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::topological_order(Self) -> Array[Int32]?
 pub fn Framework::transpose(Self) -> Self
 pub fn Framework::unattacked(Self) -> Array[Int32]
 pub fn Framework::without(Self, Array[Int32]) -> Subframework raise ArgueError
+
+pub(all) struct GraphSummary {
+  arguments : Int32
+  attacks : Int32
+  self_attacks : Int32
+  reciprocal_pairs : Int32
+  isolated_arguments : Int32
+  unattacked_arguments : Int32
+  weak_components : Int32
+  strong_components : Int32
+  largest_strong_component : Int32
+  max_in_degree : Int32
+  max_out_degree : Int32
+  acyclic : Bool
+  off_diagonal_density : Double
+}
+pub fn GraphSummary::to_json(Self) -> Json
 
 pub(all) struct GroundedReason {
   argument : Int32
@@ -163,6 +186,7 @@ pub fn Label::to_repr(Self) -> @debug.Repr
 pub struct NamedFramework {
   // private fields
 }
+pub fn NamedFramework::analysis_json(Self) -> Json raise ArgueError
 pub fn NamedFramework::describe(Self, Array[Int32]) -> Array[String] raise ArgueError
 pub fn NamedFramework::find(Self, String) -> Int32?
 pub fn NamedFramework::framework(Self) -> Framework
@@ -180,6 +204,14 @@ pub fn NamedFramework::to_apx(Self) -> String
 pub fn NamedFramework::to_json(Self) -> Json
 pub fn NamedFramework::to_json_text(Self) -> String
 pub fn NamedFramework::to_tgf(Self) -> String raise ArgueError
+
+pub struct Reachability {
+  // private fields
+}
+pub fn Reachability::distance(Self, Int32) -> Int32? raise ArgueError
+pub fn Reachability::nodes(Self) -> Array[Int32]
+pub fn Reachability::path(Self, Int32) -> Array[Int32]? raise ArgueError
+pub fn Reachability::to_json(Self, NamedFramework) -> Json raise ArgueError
 
 pub(all) struct SearchLimits {
   max_arguments : Int32
