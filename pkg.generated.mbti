@@ -22,9 +22,17 @@ pub fn parse_framework_json(String) -> NamedFramework raise ArgueError
 
 pub fn parse_json_text(String) -> Json raise ArgueError
 
+pub fn parse_request(String) -> Request raise ArgueError
+
 pub fn parse_semantics(String) -> Semantics raise ArgueError
 
 pub fn parse_tgf(String) -> NamedFramework raise ArgueError
+
+pub fn process_request(String) -> String raise ArgueError
+
+pub fn process_request_safe(String) -> String
+
+pub fn request_from_json(Json) -> Request raise ArgueError
 
 pub fn search_limits_from_json(Json) -> SearchLimits raise ArgueError
 
@@ -32,6 +40,9 @@ pub fn search_limits_from_json(Json) -> SearchLimits raise ArgueError
 pub suberror ArgueError {
   ArgueError(String)
 } derive(@debug.Debug)
+pub fn ArgueError::code(Self) -> String
+pub fn ArgueError::message(Self) -> String
+pub fn ArgueError::to_json(Self) -> Json
 pub fn ArgueError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
@@ -233,6 +244,14 @@ pub fn Reachability::distance(Self, Int32) -> Int32? raise ArgueError
 pub fn Reachability::nodes(Self) -> Array[Int32]
 pub fn Reachability::path(Self, Int32) -> Array[Int32]? raise ArgueError
 pub fn Reachability::to_json(Self, NamedFramework) -> Json raise ArgueError
+
+pub struct Request {
+  // private fields
+}
+pub fn Request::execute(Self) -> Json raise ArgueError
+pub fn Request::framework(Self) -> NamedFramework
+pub fn Request::limits(Self) -> SearchLimits
+pub fn Request::semantics(Self) -> Semantics
 
 pub struct RevisionComparison {
   // private fields
