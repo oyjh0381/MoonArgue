@@ -172,6 +172,10 @@ pub fn Framework::solve_components(
       }
     }
     if result.results.length() == 1 {
+      if total_steps >= limits.max_steps {
+        completion = StepLimit
+        break
+      }
       for node in result.results[0].nodes() {
         forced_nodes.push(part.original(node))
       }

@@ -25,3 +25,25 @@ test "component products never leak partial assignments after truncation" {
   assert_true(!r.is_exhaustive())
   assert_eq(r.extension_count(), 0)
 }
+
+///|
+test "single-extension component assembly stays inside exact step budget" {
+  let g = Framework::new(1, [(0, 0)]).unwrap()
+  let search_steps = g.solve(Complete).stats().steps
+  let capped = g.solve_components(Complete, limits={
+    max_arguments: 1,
+    max_steps: search_steps,
+    max_extensions: 10,
+  })
+  assert_eq(capped.completion(), StepLimit)
+  assert_eq(capped.stats().steps, search_steps)
+  assert_eq(capped.extension_count(), 0)
+  let finished = g.solve_components(Complete, limits={
+    max_arguments: 1,
+    max_steps: search_steps + 1,
+    max_extensions: 10,
+  })
+  assert_true(finished.is_exhaustive())
+  assert_eq(finished.stats().steps, search_steps + 1)
+  assert_eq(finished.extensions()[0].nodes(), [])
+}
