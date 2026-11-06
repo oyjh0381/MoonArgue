@@ -8,6 +8,9 @@ pub struct NamedFramework {
 
 ///|
 fn valid_name(name : String) -> Bool {
+  if !valid_unicode(name) {
+    return false
+  }
   if name.is_empty() || name.length() > 256 {
     return false
   }

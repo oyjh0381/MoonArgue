@@ -52,6 +52,10 @@ pub fn response_exit_code(String) -> Int32 raise ArgueError
 
 pub fn search_limits_from_json(Json) -> SearchLimits raise ArgueError
 
+pub fn valid_unicode(String) -> Bool
+
+pub fn validate_identity(String) -> Unit raise ArgueError
+
 // Errors
 pub(all) suberror ArgueError {
   ArgueError(String)

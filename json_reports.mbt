@@ -171,6 +171,9 @@ pub fn canonical_json(value : Json) -> String raise ArgueError {
         let parts = []
         let mut units = 2
         for key in keys {
+          if !valid_unicode(key) {
+            raise ArgueError("E_UNICODE: unpaired surrogate in JSON key")
+          }
           let part = Json::string(key).stringify() +
             ":" +
             encode(fields[key], depth + 1)
@@ -204,6 +207,12 @@ pub fn canonical_json(value : Json) -> String raise ArgueError {
           raise ArgueError("E_JSON: nonfinite output number")
         }
         Json::number(n).stringify()
+      }
+      String(s) => {
+        if !valid_unicode(s) {
+          raise ArgueError("E_UNICODE: unpaired surrogate in JSON string")
+        }
+        value.stringify()
       }
       _ => value.stringify()
     }

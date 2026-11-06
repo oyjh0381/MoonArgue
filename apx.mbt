@@ -111,6 +111,9 @@ fn ApxCursor::identifier(self : ApxCursor) -> String raise ArgueError {
 
 ///|
 pub fn parse_apx(text : String) -> NamedFramework raise ArgueError {
+  if !valid_unicode(text) {
+    raise ArgueError("E_UNICODE: unpaired surrogate in APX source")
+  }
   if text.length() > 4000000 {
     raise ArgueError("E_LIMIT: APX source too large")
   }
