@@ -1,5 +1,5 @@
 ///|
-pub enum GraphChange {
+pub(all) enum GraphChange {
   AddArgument(String)
   RemoveArgument(String)
   AddAttack(String, String)

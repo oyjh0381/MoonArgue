@@ -1,5 +1,5 @@
 ///|
-pub enum Semantics {
+pub(all) enum Semantics {
   Grounded
   Complete
   Preferred

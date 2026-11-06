@@ -1,5 +1,5 @@
 ///|
-pub enum QueryMode {
+pub(all) enum QueryMode {
   Credulous
   Skeptical
 } derive(Eq, Debug)

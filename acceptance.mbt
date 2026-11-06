@@ -1,6 +1,6 @@
 ///|
 /// NoExtensions is deliberately not vacuous skeptical acceptance.
-pub enum Verdict {
+pub(all) enum Verdict {
   Yes
   No
   Unknown

@@ -134,7 +134,7 @@ pub fn CommandPlan::display(Self) -> String?
 pub fn CommandPlan::execute_text(Self, String, String?) -> String raise ArgueError
 pub fn CommandPlan::input_path(Self) -> String
 
-pub enum Completion {
+pub(all) enum Completion {
   Exhaustive
   StepLimit
   ExtensionLimit
@@ -263,7 +263,7 @@ pub fn Framework::transpose(Self) -> Self
 pub fn Framework::unattacked(Self) -> Array[Int32]
 pub fn Framework::without(Self, Array[Int32]) -> Subframework raise ArgueError
 
-pub enum GraphChange {
+pub(all) enum GraphChange {
   AddArgument(String)
   RemoveArgument(String)
   AddAttack(String, String)
@@ -351,7 +351,7 @@ pub fn JsonlSession::finish(Self) -> JsonlResult raise ArgueError
 pub fn JsonlSession::new(limits? : JsonlLimits) -> Self raise ArgueError
 pub fn JsonlSession::push_line(Self, String) -> Unit raise ArgueError
 
-pub enum Label {
+pub(all) enum Label {
   Accepted
   Rejected
   Undecided
@@ -410,7 +410,7 @@ pub fn ProofSlice::nodes(Self) -> Array[Int32]
 pub fn ProofSlice::to_dot(Self, NamedFramework) -> String raise ArgueError
 pub fn ProofSlice::to_json(Self, NamedFramework) -> Json raise ArgueError
 
-pub enum QueryMode {
+pub(all) enum QueryMode {
   Credulous
   Skeptical
 } derive(Eq, @debug.Debug)
@@ -474,7 +474,7 @@ pub(all) struct SearchStats {
   conflicts_pruned : Int32
 }
 
-pub enum Semantics {
+pub(all) enum Semantics {
   Grounded
   Complete
   Preferred
@@ -495,7 +495,7 @@ pub fn Subframework::original(Self, Int32) -> Int32 raise ArgueError
 pub fn Subframework::original_nodes(Self) -> Array[Int32]
 pub fn Subframework::project(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 
-pub enum Verdict {
+pub(all) enum Verdict {
   Yes
   No
   Unknown

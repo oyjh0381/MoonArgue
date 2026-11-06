@@ -1,6 +1,6 @@
 ///|
 /// An argument's grounded status. Undecided does not mean false.
-pub enum Label {
+pub(all) enum Label {
   Accepted
   Rejected
   Undecided

@@ -25,7 +25,7 @@ pub fn SearchLimits::validate(self : SearchLimits) -> Unit raise ArgueError {
 }
 
 ///|
-pub enum Completion {
+pub(all) enum Completion {
   Exhaustive
   StepLimit
   ExtensionLimit

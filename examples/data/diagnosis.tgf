@@ -1,0 +1,6 @@
+sensor-fault
+healthy-probe
+probe-calibration-failed
+#
+healthy-probe sensor-fault
+probe-calibration-failed healthy-probe
