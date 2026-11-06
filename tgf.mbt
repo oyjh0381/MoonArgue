@@ -28,6 +28,9 @@ fn valid_tgf_id(name : String) -> Bool {
 ///|
 /// Strict identity-only TGF. Optional display labels are rejected, not discarded.
 pub fn parse_tgf(text : String) -> NamedFramework raise ArgueError {
+  if !valid_unicode(text) {
+    raise ArgueError("E_UNICODE: unpaired surrogate in TGF source")
+  }
   if text.length() > 4000000 {
     raise ArgueError("E_LIMIT: TGF source too large")
   }
