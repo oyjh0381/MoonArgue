@@ -12,13 +12,17 @@ pub struct CommandPlan {
 pub fn cli_help() -> String {
   [
     "MoonArgue 0.1.0 — explicit finite argumentation", "Usage: moonargue <command> <file|-> [options]",
-    "Commands: request solve query grounded analyze convert audit defence reach patch compare",
+    "Commands: request solve query decide grounded analyze explain convert audit defence reach",
+    "          patch compare condition compare-semantics certificate verify-certificate verify-family review-labelling jsonl",
     "--format json|apx|tgf       input model format (default json)", "--semantics grounded|complete|preferred|stable",
     "--argument ID              query, defence or reach target", "--members '[\"ID\"]'       audit/defence argument set as JSON",
     "--max-steps N --max-extensions N --max-arguments N", "--strategy direct|components",
-    "--to json|apx|tgf          conversion output format", "--reverse                  reach through incoming attacks",
-    "--changes FILE             patch transaction JSON", "--other FILE --other-format json|apx|tgf",
-    "Exit: 0 completed; 1 invalid input/I/O; 2 incomplete search", "No files are rewritten; results go to stdout.",
+    "--to json|apx|tgf|dot      conversion output format", "--reverse                  reach through incoming attacks",
+    "--mode credulous|skeptical targeted decision query", "--required '[\"ID\"]' --forbidden '[\"ID\"]'",
+    "--right-semantics NAME    compare original semantic families", "--claim FILE              certificate, family or labelling claim JSON",
+    "--build-limits JSON       optional caller construction limits", "--changes FILE             patch transaction JSON",
+    "--other FILE --other-format json|apx|tgf", "Exit: 0 completed; 1 invalid input/I/O; 2 incomplete search",
+    "No files are rewritten; results go to stdout.",
   ].join("\n")
 }
 
@@ -108,6 +112,7 @@ pub fn plan_command(args : Array[String]) -> CommandPlan raise ArgueError {
       "--forbidden" => fields["forbidden"] = parse_json_text(value)
       "--right-semantics" => fields["rightSemantics"] = Json::string(value)
       "--mode" => fields["mode"] = Json::string(value)
+      "--build-limits" => fields["buildLimits"] = parse_json_text(value)
       "--to" => fields["outputFormat"] = Json::string(value)
       "--max-steps" => limits["maxSteps"] = jint(decimal_option(value))
       "--max-extensions" =>

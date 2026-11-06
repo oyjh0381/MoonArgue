@@ -8,4 +8,4 @@ license = "MIT"
 
 preferred_target = "wasm-gc"
 
-description = "Finite abstract argumentation semantics in MoonBit (early development)"
+description = "Bounded finite argumentation semantics, acceptance queries and verifiable structural evidence"
