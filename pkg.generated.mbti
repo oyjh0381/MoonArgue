@@ -16,6 +16,8 @@ pub fn changes_to_json(Array[GraphChange]) -> Json
 
 pub fn cli_help() -> String
 
+pub fn compose_frameworks(Array[NamedFramework]) -> ComposedFramework raise ArgueError
+
 pub fn framework_from_json(Json) -> NamedFramework raise ArgueError
 
 pub fn labelling_from_json(NamedFramework, Json) -> LabellingAudit raise ArgueError
@@ -121,6 +123,17 @@ pub fn Completion::equal(Self, Self) -> Bool
 pub fn Completion::name(Self) -> String
 pub fn Completion::not_equal(Self, Self) -> Bool
 pub fn Completion::to_repr(Self) -> @debug.Repr
+
+pub struct ComposedFramework {
+  // private fields
+}
+pub fn ComposedFramework::argument_origins(Self, String) -> Array[Int32] raise ArgueError
+pub fn ComposedFramework::attack_origins(Self, String, String) -> Array[Int32] raise ArgueError
+pub fn ComposedFramework::framework(Self) -> NamedFramework
+pub fn ComposedFramework::lift(Self, Int32, ArgumentSet) -> ArgumentSet raise ArgueError
+pub fn ComposedFramework::mapping(Self, Int32) -> Array[Int32] raise ArgueError
+pub fn ComposedFramework::project(Self, Int32, ArgumentSet) -> ArgumentSet raise ArgueError
+pub fn ComposedFramework::to_json(Self) -> Json raise ArgueError
 
 pub struct Condensation {
   // private fields
