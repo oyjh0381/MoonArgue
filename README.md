@@ -1,35 +1,100 @@
 # MoonArgue
 
-MoonBit 原生的有限抽象论证推理基础库。调用方提供理由及反驳关系，库计算给定论证语义下可接受、被排除和仍待定的理由。
+MoonBit 原生的有限抽象论证库：输入具有明确身份的理由与有向反驳关系，计算 grounded、complete、preferred、stable 语义、可信／怀疑接受性，以及可独立核查的结构证据。
 
-当前处于选题验证与早期实现阶段，完整交付范围见 [开发范围](docs/scope.md)。尚未发布；`local/moonargue` 仅是本地临时命名空间，正式账户由维护者确定。
+核心算法、格式解析、请求校验、命令行规划和解释均由 MoonBit 实现。核心库支持 wasm、wasm-gc、JS、Native；文件 CLI 使用 Node.js 的薄 I/O 绑定。当前是本地开发完成版本，尚未公开或发布；`local/moonargue` 是临时命名空间，正式账户由维护者确定。
 
-## 使用场景
+## 快速运行
 
-1. **配置与策略冲突分析**：配置系统提供“启用功能”“禁止外联”“临时例外”等理由及反驳边；库给出一致可接受的理由集合与未决冲突；业务系统再将结果映射为人工复核或配置建议。不同于按优先级直接覆盖规则，它保留循环争议。
-2. **告警与故障证据归并**：监控系统把支持某故障假设的证据、反证及反证的失效理由建模为图；库计算接受状态和反驳链；值班界面展示仍有争议的解释，而不是把所有触发规则直接合并为结论。
-3. **多来源知识核对**：知识导入工具显式标记某条来源主张和纠正公告之间的攻击关系；库输出可接受主张和未解决分歧，供数据管理员复核。事实抽取、可信度判定及实体匹配由调用方负责。
-4. **方案与需求评审**：评审系统将备选方案的理由、约束反例及反例的反驳建模，比较不同语义下的候选理由集合；输出分歧原因，辅助跨团队讨论。
-
-这些是拟验证的集成需求，不代表已有真实用户或部署证据。
-
-## 本地运行
-
-使用 MoonBit 0.10.16，在仓库根目录运行（Windows 下请先将 MoonBit 的 bin 目录加入 PATH）：
+需要 MoonBit 0.10.16（本地验证版本）及 Node.js 22+；Native 后端另需 C 编译器。在已配置 MoonBit PATH 的终端执行：
 
 ```sh
-moon check --deny-warn
-moon test --deny-warn
-moon build --deny-warn
-moon run examples/basic
+moon check --target all --deny-warn
+moon test --target all --deny-warn
+moon build --target all --deny-warn
+moon run examples/review
+moon run cmd/main --target js -- solve examples/data/review.json --semantics preferred
 ```
 
-当前只实现索引式论证图与 grounded 标记。示例中的输入由调用方明确提供，不调用 LLM，也不自动判断文本真实性。
+Windows 0.10.16 的构建驱动有扩展路径兼容问题，本仓库提供带 Apache-2.0 许可的可选适配器，需要 MSVC Build Tools：
 
-本机 Windows 0.10.16 的路径兼容限制及可选验证脚本见 [测试说明](docs/testing.md)。CI 配置已写入，远程运行尚未发生。
+```powershell
+./tools/check.ps1
+./tools/windows/moon.ps1 test --target all --deny-warn
+```
 
-## 来源与边界
+适配器只修改当前进程的工具路径，不替换安装的编译器，不参与核心算法。Linux 使用普通 Moon 命令。[验证说明](docs/testing.md)
 
-独立实现 Dung 抽象论证框架；数学模型依据 [Dung 1995](https://doi.org/10.1016/0004-3702(94)00041-X)。[TweetyProject](https://www.tweetyproject.org/) 是其他语言生态中需求与语义对照的参考，其代码采用 LGPLv3 等许可；本项目未复制或移植其代码。本项目代码采用 MIT。未来如引入第三方实现或测试数据，须先补充来源及许可记录。
+## 库接口
 
-不实现自然语言辩论、通用规则语言、BDD/SAT 求解器、因果推断或自动授权执行。输出反映输入论证图及选定语义，不构成事实真伪判定。精确枚举的最坏复杂度为指数级，完整版本必须支持预算与明确的未完成状态。
+在调用包的 `moon.pkg` 导入 `"local/moonargue" @argue`，参见可直接编译运行的 examples。尚无注册表版本，因此不提供虚构的 moon add 发布命令。
+
+```moonbit
+let model = @argue.NamedFramework::new(
+  ["a", "b"], [("a", "b"), ("b", "a")],
+)
+let report = model.framework().solve(@argue.Preferred)
+let answer = model.query_name(report, "a")
+// 两个 preferred 扩展：{a}、{b}。
+// answer.credulous() == Yes；answer.skeptical() == No。
+```
+
+命名模型校验身份、未知端点和预算，按首次声明顺序建立索引；重复边去重，自攻击合法。索引模型与紧凑位集合也可独立使用。公开图与结果保存不可变快照，数组访问器返回副本。完整 API 见 `pkg.generated.mbti`。
+
+## 核心能力
+
+- 线性 grounded、攻击／防御、冲突自由、可容许、完整与稳定性判定。
+- 有界非递归搜索、冲突剪枝、见证早停、弱连通分量独立求解。Preferred 是集合包含意义下极大，不是节点数最多。
+- 条件下的原语义扩展选择、语义比较、原子图修订、接受性版本比较与显式身份来源组合。
+- Grounded 证书及独立校验、标签和扩展审查、限定大小的解释切片、攻击路径与 SCC 诊断。
+- 严格 JSON、APX、identity-only TGF；确定性 JSON、DOT 和文本解释；有界 JSONL 会话与文本分块 framing。
+
+| 接受性结果 | 含义 |
+| --- | --- |
+| yes | 已有充分证据证明所问接受性 |
+| no | 已有充分证据反驳所问接受性 |
+| unknown | 搜索预算不足，尚不能确定 |
+| no-extensions | 完整求解确认该语义没有扩展，单独处理空全称情形 |
+
+三节点攻击奇环没有 stable 扩展，这不是输入错误。WitnessFound 表示某个查询已证明，不表示扩展族已求尽。截断搜索中的 preferred 候选不会作为有效 preferred 扩展返回。
+
+## 四个完整场景
+
+| 场景 | 上层输入与库的用途 | 运行 |
+| --- | --- | --- |
+| 配置策略评审 | 请求、默认限制、审核例外与撤销关系；比较撤销前后接受状态，交由配置系统审核 | `moon run examples/configuration` |
+| 告警证据归并 | 故障主张、健康探针和校准失效；输出防御链和证书供值班人员核查 | `moon run examples/alarms` |
+| 多来源知识核对 | 公告、纠正与撤回信息的显式共同身份；保留来源索引并输出可接受主张 | `moon run examples/knowledge` |
+| 方案需求评审 | 快速原型、安全与维护评审之间的冲突；展示多个极大理由集合及条件选择 | `moon run examples/review` |
+
+这些是可复现的合成输入，不是客户部署记录。调用方负责建立攻击关系、判断证据可靠性及执行业务动作；库不抽取自然语言，不判断事实真假，也不自动授权或修改配置。
+
+## CLI
+
+```sh
+moon build --target js
+node _build/js/debug/build/cmd/main/main.js --help
+node _build/js/debug/build/cmd/main/main.js query examples/data/review.json --semantics preferred --argument security-review
+node _build/js/debug/build/cmd/main/main.js solve examples/data/odd-cycle.apx --format apx --semantics stable
+node _build/js/debug/build/cmd/main/main.js convert examples/data/diagnosis.tgf --format tgf --to dot
+```
+
+`-` 表示标准输入；输出为一个 JSON 响应，转换文本位于 result.source。退出码：0 已完成，1 参数／输入／I/O 错误，2 搜索未完成。业务结论“不可接受”或“无稳定扩展”本身不是程序错误。文件不会被覆盖。
+
+request 命令接收 version=1 严格请求；jsonl 命令返回含逐行响应文本和汇总的单个 JSON envelope。JSONL 各记录预算独立，不是全局 CPU 时间限制。[请求协议与格式边界](docs/protocol.md)
+
+## 性能与限制
+
+Grounded 时间、空间为 O(V+E)，完全确定图可线性推出四语义的唯一扩展。一般精确扩展搜索最坏指数级；默认未决子问题上限 128 节点、1,000,000 个确定性步骤、10,000 个候选扩展。步骤不是墙钟时间，构图与线性预处理不由该计数限制。
+
+构建硬上限 100,000 节点、1,000,000 输入边；身份最多 256 UTF-16 单位、合计 4,000,000 单位。文本请求最多 4,000,000 单位、嵌套 64 层；CLI 读入最多 16MB UTF-8。渲染报告最多 10,000 节点／100,000 边／100,000 扩展成员，总输出最多 16,000,000 UTF-16 单位。大图可使用索引库和单目标查询。
+
+名称要求有效 Unicode，精确区分大小写和规范化形式。APX 支持 arg/att、百分号注释与单引号名称；TGF 仅支持无展示标签的身份及边，拒绝不能无损表示的名称。DOT 只供输出。确定性 JSON 不宣称符合 RFC 8785。
+
+## 验证、来源与发布状态
+
+`python tools/count_moonbit.py 4001` 单独统计有效生产 MoonBit，排除测试、示例、绑定、空行、注释与纯结构行。`python tools/verify_cli.py --stress` 使用独立 Python 集合定义做端到端对照，并验证大响应及十万节点分量场景。CI 已配置；远程运行须在授权推送后核实。
+
+理论依据为 [Dung 1995](https://doi.org/10.1016/0004-3702(94)00041-X)。[TweetyProject](https://www.tweetyproject.org/) 仅作其他生态能力对照，其实现和夹具未复制。代码与合成数据采用 MIT；可选工具层的 Apache-2.0 条款见 [来源与许可](THIRD_PARTY_NOTICES.md)。
+
+与通用 BDD/SAT、图格式交换或优先级规则引擎的核心区别是论证语义、多个扩展、无 stable 扩展及防御证据。有限检索无法证明永久唯一性，正式发布前需复查。当前未设置远程地址、未推送或发布；最终验收的公开仓库、远程 CI 和 Mooncakes 发布条件仍待账户确定及授权后完成。
