@@ -1,0 +1,13 @@
+/_build/
+/target/
+/.mooncakes/
+/.private/
+/reports/
+*申报书*
+*审查报告*
+*审核报告*
+*验收报告*
+*辅助报告*
+*汇总报告*
+*.log
+*.tmp
