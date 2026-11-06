@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/moonargue"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Framework {
+  argument_count : Int32
+  attacks : Array[(Int32, Int32)]
+}
+pub fn Framework::grounded(Self) -> Array[Label]
+pub fn Framework::new(Int32, Array[(Int32, Int32)]) -> Result[Self, String]
+pub fn Framework::size(Self) -> Int32
+
+pub enum Label {
+  Accepted
+  Rejected
+  Undecided
+} derive(Eq, @debug.Debug)
+pub fn Label::equal(Self, Self) -> Bool
+pub fn Label::not_equal(Self, Self) -> Bool
+pub fn Label::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits
