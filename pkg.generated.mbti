@@ -151,6 +151,13 @@ pub fn FamilyComparison::left_only(Self) -> Array[ArgumentSet]?
 pub fn FamilyComparison::right_only(Self) -> Array[ArgumentSet]?
 pub fn FamilyComparison::to_json(Self, NamedFramework) -> Json raise ArgueError
 
+pub struct FamilyVerification {
+  // private fields
+}
+pub fn FamilyVerification::completeness(Self) -> Verdict
+pub fn FamilyVerification::soundness(Self) -> Verdict
+pub fn FamilyVerification::to_json(Self) -> Json raise ArgueError
+
 pub struct Framework {
   // private fields
 }
@@ -285,6 +292,8 @@ pub fn NamedFramework::to_apx(Self) -> String
 pub fn NamedFramework::to_json(Self) -> Json
 pub fn NamedFramework::to_json_text(Self) -> String
 pub fn NamedFramework::to_tgf(Self) -> String raise ArgueError
+pub fn NamedFramework::verify_family(Self, Semantics, Array[Array[String]], limits? : SearchLimits) -> FamilyVerification raise ArgueError
+pub fn NamedFramework::verify_family_json(Self, Json, limits? : SearchLimits) -> FamilyVerification raise ArgueError
 
 pub struct Reachability {
   // private fields
