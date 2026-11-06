@@ -64,34 +64,7 @@ pub fn Framework::size(self : Framework) -> Int32 {
 }
 
 ///|
-/// Baseline grounded labelling by repeated source elimination.
-/// Each round accepts all undecided nodes with no non-rejected attacker,
-/// then rejects their targets. Cycles without an external defence stay undecided.
-/// Worst-case time O(V * (V + E)); working space O(V).
+/// Grounded labelling with linear-time attacker-count propagation.
 pub fn Framework::grounded(self : Framework) -> Array[Label] {
-  let labels = Array::make(self.argument_count, Undecided)
-  while true {
-    let blocked = Array::make(self.argument_count, false)
-    for edge in self.attacks {
-      if labels[edge.0] != Rejected {
-        blocked[edge.1] = true
-      }
-    }
-    let mut changed = false
-    for node = 0; node < self.argument_count; node = node + 1 {
-      if labels[node] == Undecided && !blocked[node] {
-        labels[node] = Accepted
-        changed = true
-      }
-    }
-    if !changed {
-      break
-    }
-    for edge in self.attacks {
-      if labels[edge.0] == Accepted {
-        labels[edge.1] = Rejected
-      }
-    }
-  }
-  labels
+  self.grounded_trace().labels()
 }

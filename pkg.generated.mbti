@@ -65,6 +65,7 @@ pub fn Framework::edge_count(Self) -> Int32
 pub fn Framework::edges(Self) -> Array[(Int32, Int32)]
 pub fn Framework::grounded(Self) -> Array[Label]
 pub fn Framework::grounded_set(Self) -> ArgumentSet
+pub fn Framework::grounded_trace(Self) -> GroundedTrace
 pub fn Framework::has_attack(Self, Int32, Int32) -> Bool raise ArgueError
 pub fn Framework::is_complete(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::is_stable(Self, ArgumentSet) -> Bool raise ArgueError
@@ -79,6 +80,22 @@ pub fn Framework::solve(Self, Semantics, limits? : SearchLimits) -> SearchReport
 pub fn Framework::targets(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::transpose(Self) -> Self
 pub fn Framework::unattacked(Self) -> Array[Int32]
+
+pub(all) struct GroundedReason {
+  argument : Int32
+  label : Label
+  round : Int32
+  attacking_witness : Int32?
+}
+
+pub struct GroundedTrace {
+  // private fields
+}
+pub fn GroundedTrace::defence(Self, Int32) -> Array[(Int32, Int32)] raise ArgueError
+pub fn GroundedTrace::labels(Self) -> Array[Label]
+pub fn GroundedTrace::reason(Self, Int32) -> GroundedReason raise ArgueError
+pub fn GroundedTrace::settlement_order(Self) -> Array[Int32]
+pub fn GroundedTrace::verify(Self) -> Bool raise ArgueError
 
 pub enum Label {
   Accepted
