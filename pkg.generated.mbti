@@ -71,6 +71,7 @@ pub struct ArgumentExplanation {
 }
 pub fn ArgumentExplanation::is_exhaustive(Self) -> Bool
 pub fn ArgumentExplanation::to_json(Self) -> Json raise ArgueError
+pub fn ArgumentExplanation::to_text(Self) -> String raise ArgueError
 
 pub struct ArgumentSet {
   // private fields
@@ -310,8 +311,10 @@ pub fn NamedFramework::compare_revision(Self, Self, Semantics, limits? : SearchL
 pub fn NamedFramework::describe(Self, Array[Int32]) -> Array[String] raise ArgueError
 pub fn NamedFramework::diff(Self, Self) -> GraphDiff
 pub fn NamedFramework::explain(Self, String, Semantics, limits? : SearchLimits) -> ArgumentExplanation raise ArgueError
+pub fn NamedFramework::extension_dot(Self, ArgumentSet) -> String raise ArgueError
 pub fn NamedFramework::find(Self, String) -> Int32?
 pub fn NamedFramework::framework(Self) -> Framework
+pub fn NamedFramework::grounded_text(Self) -> String raise ArgueError
 pub fn NamedFramework::induced_names(Self, Array[String]) -> Self raise ArgueError
 pub fn NamedFramework::name(Self, Int32) -> String raise ArgueError
 pub fn NamedFramework::named_edges(Self) -> Array[(String, String)]
@@ -324,6 +327,7 @@ pub fn NamedFramework::require(Self, String) -> Int32 raise ArgueError
 pub fn NamedFramework::resolve(Self, Array[String]) -> Array[Int32] raise ArgueError
 pub fn NamedFramework::serialize(Self, String) -> String raise ArgueError
 pub fn NamedFramework::to_apx(Self) -> String
+pub fn NamedFramework::to_dot(Self) -> String raise ArgueError
 pub fn NamedFramework::to_json(Self) -> Json
 pub fn NamedFramework::to_json_text(Self) -> String
 pub fn NamedFramework::to_tgf(Self) -> String raise ArgueError
@@ -335,6 +339,7 @@ pub struct ProofSlice {
 }
 pub fn ProofSlice::is_complete(Self) -> Bool
 pub fn ProofSlice::nodes(Self) -> Array[Int32]
+pub fn ProofSlice::to_dot(Self, NamedFramework) -> String raise ArgueError
 pub fn ProofSlice::to_json(Self, NamedFramework) -> Json raise ArgueError
 
 pub struct Reachability {
