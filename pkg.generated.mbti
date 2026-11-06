@@ -6,6 +6,7 @@ import {
 }
 
 // Values
+pub fn parse_semantics(String) -> Semantics raise ArgueError
 
 // Errors
 pub suberror ArgueError {
@@ -36,14 +37,24 @@ pub fn ArgumentSet::without_member(Self, Int32) -> Self raise ArgueError
 pub struct Framework {
   // private fields
 }
+pub fn Framework::admissible(Self, ArgumentSet) -> Bool raise ArgueError
+pub fn Framework::attacked_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::attackers(Self, Int32) -> Array[Int32] raise ArgueError
+pub fn Framework::conflict_free(Self, ArgumentSet) -> Bool raise ArgueError
+pub fn Framework::defended_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::edge_count(Self) -> Int32
 pub fn Framework::edges(Self) -> Array[(Int32, Int32)]
 pub fn Framework::grounded(Self) -> Array[Label]
+pub fn Framework::grounded_set(Self) -> ArgumentSet
 pub fn Framework::has_attack(Self, Int32, Int32) -> Bool raise ArgueError
+pub fn Framework::is_complete(Self, ArgumentSet) -> Bool raise ArgueError
+pub fn Framework::is_stable(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::isolated(Self) -> Array[Int32]
+pub fn Framework::labelling(Self, ArgumentSet) -> Array[Label] raise ArgueError
 pub fn Framework::new(Int32, Array[(Int32, Int32)]) -> Result[Self, String]
+pub fn Framework::range_of(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::self_attacking(Self) -> Array[Int32]
+pub fn Framework::set_from_labels(Self, Array[Label]) -> ArgumentSet raise ArgueError
 pub fn Framework::size(Self) -> Int32
 pub fn Framework::targets(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::transpose(Self) -> Self
@@ -71,6 +82,17 @@ pub fn NamedFramework::new(Array[String], Array[(String, String)]) -> Self raise
 pub fn NamedFramework::renamed(Self, Array[String]) -> Self raise ArgueError
 pub fn NamedFramework::require(Self, String) -> Int32 raise ArgueError
 pub fn NamedFramework::resolve(Self, Array[String]) -> Array[Int32] raise ArgueError
+
+pub enum Semantics {
+  Grounded
+  Complete
+  Preferred
+  Stable
+} derive(Eq, @debug.Debug)
+pub fn Semantics::equal(Self, Self) -> Bool
+pub fn Semantics::name(Self) -> String
+pub fn Semantics::not_equal(Self, Self) -> Bool
+pub fn Semantics::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 
