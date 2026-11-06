@@ -14,6 +14,25 @@ pub suberror ArgueError {
 pub fn ArgueError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+pub struct ArgumentSet {
+  // private fields
+}
+pub fn ArgumentSet::cardinality(Self) -> Int32
+pub fn ArgumentSet::complement(Self) -> Self
+pub fn ArgumentSet::contains(Self, Int32) -> Bool raise ArgueError
+pub fn ArgumentSet::difference(Self, Self) -> Self raise ArgueError
+pub fn ArgumentSet::empty(Int32) -> Self raise ArgueError
+pub fn ArgumentSet::from_nodes(Int32, Array[Int32]) -> Self raise ArgueError
+pub fn ArgumentSet::intersection(Self, Self) -> Self raise ArgueError
+pub fn ArgumentSet::is_empty(Self) -> Bool
+pub fn ArgumentSet::nodes(Self) -> Array[Int32]
+pub fn ArgumentSet::same_members(Self, Self) -> Bool
+pub fn ArgumentSet::subset_of(Self, Self) -> Bool raise ArgueError
+pub fn ArgumentSet::union(Self, Self) -> Self raise ArgueError
+pub fn ArgumentSet::universe(Self) -> Int32
+pub fn ArgumentSet::with_member(Self, Int32) -> Self raise ArgueError
+pub fn ArgumentSet::without_member(Self, Int32) -> Self raise ArgueError
+
 pub struct Framework {
   // private fields
 }
@@ -38,6 +57,20 @@ pub enum Label {
 pub fn Label::equal(Self, Self) -> Bool
 pub fn Label::not_equal(Self, Self) -> Bool
 pub fn Label::to_repr(Self) -> @debug.Repr
+
+pub struct NamedFramework {
+  // private fields
+}
+pub fn NamedFramework::describe(Self, Array[Int32]) -> Array[String] raise ArgueError
+pub fn NamedFramework::find(Self, String) -> Int32?
+pub fn NamedFramework::framework(Self) -> Framework
+pub fn NamedFramework::name(Self, Int32) -> String raise ArgueError
+pub fn NamedFramework::named_edges(Self) -> Array[(String, String)]
+pub fn NamedFramework::names(Self) -> Array[String]
+pub fn NamedFramework::new(Array[String], Array[(String, String)]) -> Self raise ArgueError
+pub fn NamedFramework::renamed(Self, Array[String]) -> Self raise ArgueError
+pub fn NamedFramework::require(Self, String) -> Int32 raise ArgueError
+pub fn NamedFramework::resolve(Self, Array[String]) -> Array[Int32] raise ArgueError
 
 // Type aliases
 
