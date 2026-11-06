@@ -53,12 +53,21 @@ pub fn Completion::name(Self) -> String
 pub fn Completion::not_equal(Self, Self) -> Bool
 pub fn Completion::to_repr(Self) -> @debug.Repr
 
+pub struct Condensation {
+  // private fields
+}
+pub fn Condensation::component_of(Self, Int32) -> Int32 raise ArgueError
+pub fn Condensation::graph(Self) -> Framework
+pub fn Condensation::groups(Self) -> Array[Array[Int32]]
+
 pub struct Framework {
   // private fields
 }
 pub fn Framework::admissible(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::attacked_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::attackers(Self, Int32) -> Array[Int32] raise ArgueError
+pub fn Framework::components(Self) -> Array[Array[Int32]]
+pub fn Framework::condensation(Self) -> Condensation
 pub fn Framework::conflict_free(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::defended_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::edge_count(Self) -> Int32
@@ -67,6 +76,7 @@ pub fn Framework::grounded(Self) -> Array[Label]
 pub fn Framework::grounded_set(Self) -> ArgumentSet
 pub fn Framework::grounded_trace(Self) -> GroundedTrace
 pub fn Framework::has_attack(Self, Int32, Int32) -> Bool raise ArgueError
+pub fn Framework::is_acyclic(Self) -> Bool
 pub fn Framework::is_complete(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::is_stable(Self, ArgumentSet) -> Bool raise ArgueError
 pub fn Framework::isolated(Self) -> Array[Int32]
@@ -77,7 +87,9 @@ pub fn Framework::self_attacking(Self) -> Array[Int32]
 pub fn Framework::set_from_labels(Self, Array[Label]) -> ArgumentSet raise ArgueError
 pub fn Framework::size(Self) -> Int32
 pub fn Framework::solve(Self, Semantics, limits? : SearchLimits) -> SearchReport raise ArgueError
+pub fn Framework::strong_components(Self) -> Array[Array[Int32]]
 pub fn Framework::targets(Self, Int32) -> Array[Int32] raise ArgueError
+pub fn Framework::topological_order(Self) -> Array[Int32]?
 pub fn Framework::transpose(Self) -> Self
 pub fn Framework::unattacked(Self) -> Array[Int32]
 
