@@ -26,6 +26,8 @@ moon run examples/basic
 
 当前只实现索引式论证图与 grounded 标记。示例中的输入由调用方明确提供，不调用 LLM，也不自动判断文本真实性。
 
+本机 Windows 0.10.16 的路径兼容限制及可选验证脚本见 [测试说明](docs/testing.md)。CI 配置已写入，远程运行尚未发生。
+
 ## 来源与边界
 
 独立实现 Dung 抽象论证框架；数学模型依据 [Dung 1995](https://doi.org/10.1016/0004-3702(94)00041-X)。[TweetyProject](https://www.tweetyproject.org/) 是其他语言生态中需求与语义对照的参考，其代码采用 LGPLv3 等许可；本项目未复制或移植其代码。本项目代码采用 MIT。未来如引入第三方实现或测试数据，须先补充来源及许可记录。
