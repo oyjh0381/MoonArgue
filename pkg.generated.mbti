@@ -8,15 +8,27 @@ import {
 // Values
 
 // Errors
+pub suberror ArgueError {
+  ArgueError(String)
+} derive(@debug.Debug)
+pub fn ArgueError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 pub struct Framework {
-  argument_count : Int32
-  attacks : Array[(Int32, Int32)]
+  // private fields
 }
+pub fn Framework::attackers(Self, Int32) -> Array[Int32] raise ArgueError
+pub fn Framework::edge_count(Self) -> Int32
+pub fn Framework::edges(Self) -> Array[(Int32, Int32)]
 pub fn Framework::grounded(Self) -> Array[Label]
+pub fn Framework::has_attack(Self, Int32, Int32) -> Bool raise ArgueError
+pub fn Framework::isolated(Self) -> Array[Int32]
 pub fn Framework::new(Int32, Array[(Int32, Int32)]) -> Result[Self, String]
+pub fn Framework::self_attacking(Self) -> Array[Int32]
 pub fn Framework::size(Self) -> Int32
+pub fn Framework::targets(Self, Int32) -> Array[Int32] raise ArgueError
+pub fn Framework::transpose(Self) -> Self
+pub fn Framework::unattacked(Self) -> Array[Int32]
 
 pub enum Label {
   Accepted

@@ -16,8 +16,10 @@ pub extend Label with Debug::{to_repr}
 /// A finite directed attack graph. Indices are in [0, argument_count).
 /// Construction snapshots the edges so later caller mutations cannot affect it.
 pub struct Framework {
-  argument_count : Int32
-  attacks : Array[(Int32, Int32)]
+  priv argument_count : Int32
+  priv attacks : Array[(Int32, Int32)]
+  priv incoming : Array[Array[Int32]]
+  priv outgoing : Array[Array[Int32]]
 }
 
 ///|
@@ -41,7 +43,19 @@ pub fn Framework::new(
       return Err("attack endpoint outside argument range")
     }
   }
-  Ok({ argument_count, attacks: attacks.copy(), })
+  let ordered = attacks.copy()
+  ordered.sort()
+  let unique : Array[(Int32, Int32)] = []
+  let incoming = Array::makei(argument_count, _ => [])
+  let outgoing = Array::makei(argument_count, _ => [])
+  for edge in ordered {
+    if unique.is_empty() || unique[unique.length() - 1] != edge {
+      unique.push(edge)
+      incoming[edge.1].push(edge.0)
+      outgoing[edge.0].push(edge.1)
+    }
+  }
+  Ok({ argument_count, attacks: unique, incoming, outgoing, })
 }
 
 ///|
