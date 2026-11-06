@@ -133,6 +133,16 @@ pub fn Framework::solve(
       statistics: { steps: 0, leaves: 1, conflicts_pruned: 0, },
     }
   }
+  let grounded = self.grounded_set()
+  if self.is_stable(grounded) {
+    return {
+      graph: self,
+      semantics,
+      completion: Exhaustive,
+      results: [grounded],
+      statistics: { steps: 0, leaves: 1, conflicts_pruned: 0, },
+    }
+  }
   if self.size() > limits.max_arguments {
     raise ArgueError("E_LIMIT: framework exceeds exact-search argument limit")
   }

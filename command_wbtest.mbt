@@ -11,7 +11,10 @@ test "portable command planner composes model requests" {
   ])
   assert_eq(
     response_exit_code(
-      stopped.execute_text("{\"arguments\":[\"a\"],\"attacks\":[]}", None),
+      stopped.execute_text(
+        "{\"arguments\":[\"a\",\"b\"],\"attacks\":[[\"a\",\"b\"],[\"b\",\"a\"]]}",
+        None,
+      ),
     ),
     2,
   )
