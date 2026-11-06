@@ -6,7 +6,17 @@ import {
 }
 
 // Values
+pub fn canonical_json(Json) -> String raise ArgueError
+
+pub fn framework_from_json(Json) -> NamedFramework raise ArgueError
+
+pub fn parse_framework_json(String) -> NamedFramework raise ArgueError
+
+pub fn parse_json_text(String) -> Json raise ArgueError
+
 pub fn parse_semantics(String) -> Semantics raise ArgueError
+
+pub fn search_limits_from_json(Json) -> SearchLimits raise ArgueError
 
 // Errors
 pub suberror ArgueError {
@@ -22,6 +32,7 @@ pub fn Acceptance::argument(Self) -> Int32
 pub fn Acceptance::counterexample(Self) -> ArgumentSet?
 pub fn Acceptance::credulous(Self) -> Verdict
 pub fn Acceptance::skeptical(Self) -> Verdict
+pub fn Acceptance::to_json(Self, NamedFramework) -> Json raise ArgueError
 pub fn Acceptance::witness(Self) -> ArgumentSet?
 
 pub struct ArgumentSet {
@@ -110,6 +121,7 @@ pub fn GroundedTrace::defence(Self, Int32) -> Array[(Int32, Int32)] raise ArgueE
 pub fn GroundedTrace::labels(Self) -> Array[Label]
 pub fn GroundedTrace::reason(Self, Int32) -> GroundedReason raise ArgueError
 pub fn GroundedTrace::settlement_order(Self) -> Array[Int32]
+pub fn GroundedTrace::to_json(Self, NamedFramework) -> Json raise ArgueError
 pub fn GroundedTrace::verify(Self) -> Bool raise ArgueError
 
 pub enum Label {
@@ -136,6 +148,8 @@ pub fn NamedFramework::query_name(Self, SearchReport, String) -> Acceptance rais
 pub fn NamedFramework::renamed(Self, Array[String]) -> Self raise ArgueError
 pub fn NamedFramework::require(Self, String) -> Int32 raise ArgueError
 pub fn NamedFramework::resolve(Self, Array[String]) -> Array[Int32] raise ArgueError
+pub fn NamedFramework::to_json(Self) -> Json
+pub fn NamedFramework::to_json_text(Self) -> String
 
 pub(all) struct SearchLimits {
   max_arguments : Int32
@@ -143,6 +157,7 @@ pub(all) struct SearchLimits {
   max_extensions : Int32
 }
 pub fn SearchLimits::default() -> Self
+pub fn SearchLimits::to_json(Self) -> Json
 pub fn SearchLimits::validate(Self) -> Unit raise ArgueError
 
 pub struct SearchReport {
@@ -159,6 +174,7 @@ pub fn SearchReport::queries(Self) -> Array[Acceptance] raise ArgueError
 pub fn SearchReport::query(Self, Int32) -> Acceptance raise ArgueError
 pub fn SearchReport::semantics(Self) -> Semantics
 pub fn SearchReport::stats(Self) -> SearchStats
+pub fn SearchReport::to_json(Self, NamedFramework) -> Json raise ArgueError
 
 pub(all) struct SearchStats {
   steps : Int32
