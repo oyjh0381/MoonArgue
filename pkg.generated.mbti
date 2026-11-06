@@ -34,6 +34,16 @@ pub fn ArgumentSet::universe(Self) -> Int32
 pub fn ArgumentSet::with_member(Self, Int32) -> Self raise ArgueError
 pub fn ArgumentSet::without_member(Self, Int32) -> Self raise ArgueError
 
+pub enum Completion {
+  Exhaustive
+  StepLimit
+  ExtensionLimit
+} derive(Eq, @debug.Debug)
+pub fn Completion::equal(Self, Self) -> Bool
+pub fn Completion::name(Self) -> String
+pub fn Completion::not_equal(Self, Self) -> Bool
+pub fn Completion::to_repr(Self) -> @debug.Repr
+
 pub struct Framework {
   // private fields
 }
@@ -56,6 +66,7 @@ pub fn Framework::range_of(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::self_attacking(Self) -> Array[Int32]
 pub fn Framework::set_from_labels(Self, Array[Label]) -> ArgumentSet raise ArgueError
 pub fn Framework::size(Self) -> Int32
+pub fn Framework::solve(Self, Semantics, limits? : SearchLimits) -> SearchReport raise ArgueError
 pub fn Framework::targets(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::transpose(Self) -> Self
 pub fn Framework::unattacked(Self) -> Array[Int32]
@@ -82,6 +93,31 @@ pub fn NamedFramework::new(Array[String], Array[(String, String)]) -> Self raise
 pub fn NamedFramework::renamed(Self, Array[String]) -> Self raise ArgueError
 pub fn NamedFramework::require(Self, String) -> Int32 raise ArgueError
 pub fn NamedFramework::resolve(Self, Array[String]) -> Array[Int32] raise ArgueError
+
+pub(all) struct SearchLimits {
+  max_arguments : Int32
+  max_steps : Int32
+  max_extensions : Int32
+}
+pub fn SearchLimits::default() -> Self
+pub fn SearchLimits::validate(Self) -> Unit raise ArgueError
+
+pub struct SearchReport {
+  // private fields
+}
+pub fn SearchReport::completion(Self) -> Completion
+pub fn SearchReport::extension_count(Self) -> Int32
+pub fn SearchReport::extensions(Self) -> Array[ArgumentSet]
+pub fn SearchReport::framework(Self) -> Framework
+pub fn SearchReport::is_exhaustive(Self) -> Bool
+pub fn SearchReport::semantics(Self) -> Semantics
+pub fn SearchReport::stats(Self) -> SearchStats
+
+pub(all) struct SearchStats {
+  steps : Int32
+  leaves : Int32
+  conflicts_pruned : Int32
+}
 
 pub enum Semantics {
   Grounded
