@@ -43,7 +43,7 @@ pub fn response_exit_code(String) -> Int32 raise ArgueError
 pub fn search_limits_from_json(Json) -> SearchLimits raise ArgueError
 
 // Errors
-pub suberror ArgueError {
+pub(all) suberror ArgueError {
   ArgueError(String)
 } derive(@debug.Debug)
 pub fn ArgueError::code(Self) -> String

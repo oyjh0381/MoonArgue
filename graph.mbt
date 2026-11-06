@@ -1,5 +1,5 @@
 ///|
-pub suberror ArgueError {
+pub(all) suberror ArgueError {
   ArgueError(String)
 } derive(Debug)
 
