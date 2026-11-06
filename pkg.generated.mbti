@@ -10,11 +10,17 @@ pub fn canonical_json(Json) -> String raise ArgueError
 
 pub fn framework_from_json(Json) -> NamedFramework raise ArgueError
 
+pub fn parse_apx(String) -> NamedFramework raise ArgueError
+
+pub fn parse_framework(String, String) -> NamedFramework raise ArgueError
+
 pub fn parse_framework_json(String) -> NamedFramework raise ArgueError
 
 pub fn parse_json_text(String) -> Json raise ArgueError
 
 pub fn parse_semantics(String) -> Semantics raise ArgueError
+
+pub fn parse_tgf(String) -> NamedFramework raise ArgueError
 
 pub fn search_limits_from_json(Json) -> SearchLimits raise ArgueError
 
@@ -148,8 +154,11 @@ pub fn NamedFramework::query_name(Self, SearchReport, String) -> Acceptance rais
 pub fn NamedFramework::renamed(Self, Array[String]) -> Self raise ArgueError
 pub fn NamedFramework::require(Self, String) -> Int32 raise ArgueError
 pub fn NamedFramework::resolve(Self, Array[String]) -> Array[Int32] raise ArgueError
+pub fn NamedFramework::serialize(Self, String) -> String raise ArgueError
+pub fn NamedFramework::to_apx(Self) -> String
 pub fn NamedFramework::to_json(Self) -> Json
 pub fn NamedFramework::to_json_text(Self) -> String
+pub fn NamedFramework::to_tgf(Self) -> String raise ArgueError
 
 pub(all) struct SearchLimits {
   max_arguments : Int32
