@@ -34,6 +34,8 @@ pub fn parse_tgf(String) -> NamedFramework raise ArgueError
 
 pub fn plan_command(Array[String]) -> CommandPlan raise ArgueError
 
+pub fn process_jsonl(String, limits? : JsonlLimits) -> JsonlResult raise ArgueError
+
 pub fn process_request(String) -> String raise ArgueError
 
 pub fn process_request_safe(String) -> String
@@ -258,6 +260,31 @@ pub fn GroundedTrace::reason(Self, Int32) -> GroundedReason raise ArgueError
 pub fn GroundedTrace::settlement_order(Self) -> Array[Int32]
 pub fn GroundedTrace::to_json(Self, NamedFramework) -> Json raise ArgueError
 pub fn GroundedTrace::verify(Self) -> Bool raise ArgueError
+
+pub(all) struct JsonlLimits {
+  max_records : Int32
+  max_line_units : Int32
+  max_total_units : Int32
+  max_output_units : Int32
+  stop_on_error : Bool
+}
+pub fn JsonlLimits::default() -> Self
+pub fn JsonlLimits::validate(Self) -> Unit raise ArgueError
+
+pub struct JsonlResult {
+  // private fields
+}
+pub fn JsonlResult::exit_code(Self) -> Int32
+pub fn JsonlResult::output(Self) -> String
+pub fn JsonlResult::records(Self) -> Int32
+pub fn JsonlResult::summary(Self) -> Json
+
+pub struct JsonlSession {
+  // private fields
+}
+pub fn JsonlSession::finish(Self) -> JsonlResult raise ArgueError
+pub fn JsonlSession::new(limits? : JsonlLimits) -> Self raise ArgueError
+pub fn JsonlSession::push_line(Self, String) -> Unit raise ArgueError
 
 pub enum Label {
   Accepted
