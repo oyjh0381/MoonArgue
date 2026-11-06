@@ -18,6 +18,8 @@ pub fn cli_help() -> String
 
 pub fn framework_from_json(Json) -> NamedFramework raise ArgueError
 
+pub fn labelling_from_json(NamedFramework, Json) -> LabellingAudit raise ArgueError
+
 pub fn parse_apx(String) -> NamedFramework raise ArgueError
 
 pub fn parse_framework(String, String) -> NamedFramework raise ArgueError
@@ -175,6 +177,7 @@ pub fn Framework::ancestors(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::attacked_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::attackers(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::audit_extension(Self, ArgumentSet, Semantics, limits? : SearchLimits) -> ExtensionAudit raise ArgueError
+pub fn Framework::audit_labelling(Self, Array[Label]) -> LabellingAudit raise ArgueError
 pub fn Framework::compare_semantics(Self, Semantics, Semantics, limits? : SearchLimits) -> FamilyComparison raise ArgueError
 pub fn Framework::components(Self) -> Array[Array[Int32]]
 pub fn Framework::condensation(Self) -> Condensation
@@ -302,6 +305,17 @@ pub enum Label {
 pub fn Label::equal(Self, Self) -> Bool
 pub fn Label::not_equal(Self, Self) -> Bool
 pub fn Label::to_repr(Self) -> @debug.Repr
+
+pub struct LabellingAudit {
+  // private fields
+}
+pub fn LabellingAudit::arguments_with_label(Self, Label) -> ArgumentSet
+pub fn LabellingAudit::extension(Self) -> ArgumentSet raise ArgueError
+pub fn LabellingAudit::is_complete(Self) -> Bool
+pub fn LabellingAudit::is_grounded(Self) -> Bool
+pub fn LabellingAudit::is_stable(Self) -> Bool
+pub fn LabellingAudit::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn LabellingAudit::violations(Self) -> Array[(Int32, String)]
 
 pub struct NamedFramework {
   // private fields
