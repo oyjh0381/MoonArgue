@@ -12,6 +12,8 @@ pub fn changes_from_json(Json) -> Array[GraphChange] raise ArgueError
 
 pub fn changes_to_json(Array[GraphChange]) -> Json
 
+pub fn cli_help() -> String
+
 pub fn framework_from_json(Json) -> NamedFramework raise ArgueError
 
 pub fn parse_apx(String) -> NamedFramework raise ArgueError
@@ -28,11 +30,15 @@ pub fn parse_semantics(String) -> Semantics raise ArgueError
 
 pub fn parse_tgf(String) -> NamedFramework raise ArgueError
 
+pub fn plan_command(Array[String]) -> CommandPlan raise ArgueError
+
 pub fn process_request(String) -> String raise ArgueError
 
 pub fn process_request_safe(String) -> String
 
 pub fn request_from_json(Json) -> Request raise ArgueError
+
+pub fn response_exit_code(String) -> Int32 raise ArgueError
 
 pub fn search_limits_from_json(Json) -> SearchLimits raise ArgueError
 
@@ -74,6 +80,14 @@ pub fn ArgumentSet::union(Self, Self) -> Self raise ArgueError
 pub fn ArgumentSet::universe(Self) -> Int32
 pub fn ArgumentSet::with_member(Self, Int32) -> Self raise ArgueError
 pub fn ArgumentSet::without_member(Self, Int32) -> Self raise ArgueError
+
+pub struct CommandPlan {
+  // private fields
+}
+pub fn CommandPlan::auxiliary_path(Self) -> String?
+pub fn CommandPlan::display(Self) -> String?
+pub fn CommandPlan::execute_text(Self, String, String?) -> String raise ArgueError
+pub fn CommandPlan::input_path(Self) -> String
 
 pub enum Completion {
   Exhaustive
