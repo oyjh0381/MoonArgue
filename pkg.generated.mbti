@@ -15,6 +15,15 @@ pub suberror ArgueError {
 pub fn ArgueError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+pub struct Acceptance {
+  // private fields
+}
+pub fn Acceptance::argument(Self) -> Int32
+pub fn Acceptance::counterexample(Self) -> ArgumentSet?
+pub fn Acceptance::credulous(Self) -> Verdict
+pub fn Acceptance::skeptical(Self) -> Verdict
+pub fn Acceptance::witness(Self) -> ArgumentSet?
+
 pub struct ArgumentSet {
   // private fields
 }
@@ -90,6 +99,7 @@ pub fn NamedFramework::name(Self, Int32) -> String raise ArgueError
 pub fn NamedFramework::named_edges(Self) -> Array[(String, String)]
 pub fn NamedFramework::names(Self) -> Array[String]
 pub fn NamedFramework::new(Array[String], Array[(String, String)]) -> Self raise ArgueError
+pub fn NamedFramework::query_name(Self, SearchReport, String) -> Acceptance raise ArgueError
 pub fn NamedFramework::renamed(Self, Array[String]) -> Self raise ArgueError
 pub fn NamedFramework::require(Self, String) -> Int32 raise ArgueError
 pub fn NamedFramework::resolve(Self, Array[String]) -> Array[Int32] raise ArgueError
@@ -110,6 +120,10 @@ pub fn SearchReport::extension_count(Self) -> Int32
 pub fn SearchReport::extensions(Self) -> Array[ArgumentSet]
 pub fn SearchReport::framework(Self) -> Framework
 pub fn SearchReport::is_exhaustive(Self) -> Bool
+pub fn SearchReport::known_intersection(Self) -> ArgumentSet? raise ArgueError
+pub fn SearchReport::known_union(Self) -> ArgumentSet raise ArgueError
+pub fn SearchReport::queries(Self) -> Array[Acceptance] raise ArgueError
+pub fn SearchReport::query(Self, Int32) -> Acceptance raise ArgueError
 pub fn SearchReport::semantics(Self) -> Semantics
 pub fn SearchReport::stats(Self) -> SearchStats
 
@@ -129,6 +143,17 @@ pub fn Semantics::equal(Self, Self) -> Bool
 pub fn Semantics::name(Self) -> String
 pub fn Semantics::not_equal(Self, Self) -> Bool
 pub fn Semantics::to_repr(Self) -> @debug.Repr
+
+pub enum Verdict {
+  Yes
+  No
+  Unknown
+  NoExtensions
+} derive(Eq, @debug.Debug)
+pub fn Verdict::equal(Self, Self) -> Bool
+pub fn Verdict::name(Self) -> String
+pub fn Verdict::not_equal(Self, Self) -> Bool
+pub fn Verdict::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 
