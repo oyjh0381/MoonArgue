@@ -7,3 +7,13 @@ test "identity-only TGF preserves nodes, self loops and isolated arguments" {
     ("b", "b"),
   ])
 }
+
+///|
+test "TGF round trip preserves non-ASCII whitespace inside exact identities" {
+  let model = NamedFramework::new(["a\u00a0", "理由😀"], [
+    ("a\u00a0", "理由😀"),
+  ])
+  let parsed = parse_tgf(model.to_tgf())
+  assert_eq(parsed.names(), model.names())
+  assert_eq(parsed.named_edges(), model.named_edges())
+}

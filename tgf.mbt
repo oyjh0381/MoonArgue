@@ -40,18 +40,18 @@ pub fn parse_tgf(text : String) -> NamedFramework raise ArgueError {
   let mut line_number = 0
   for view in text.split("\n") {
     line_number = line_number + 1
-    let line = view.trim().to_owned()
-    if line.is_empty() {
+    let line = view.to_owned()
+    let words = line_words(line)
+    if words.is_empty() {
       continue
     }
-    if line == "#" {
+    if words.length() == 1 && words[0] == "#" {
       if separator {
         raise ArgueError("E_TGF: repeated section separator")
       }
       separator = true
       continue
     }
-    let words = line_words(line)
     if !separator {
       if words.length() != 1 || !valid_tgf_id(words[0]) {
         raise ArgueError(
