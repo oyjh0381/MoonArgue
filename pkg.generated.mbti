@@ -66,6 +66,12 @@ pub fn Acceptance::skeptical(Self) -> Verdict
 pub fn Acceptance::to_json(Self, NamedFramework) -> Json raise ArgueError
 pub fn Acceptance::witness(Self) -> ArgumentSet?
 
+pub struct ArgumentExplanation {
+  // private fields
+}
+pub fn ArgumentExplanation::is_exhaustive(Self) -> Bool
+pub fn ArgumentExplanation::to_json(Self) -> Json raise ArgueError
+
 pub struct ArgumentSet {
   // private fields
 }
@@ -256,6 +262,7 @@ pub struct GroundedTrace {
 pub fn GroundedTrace::certificate(Self, NamedFramework) -> GroundedCertificate raise ArgueError
 pub fn GroundedTrace::defence(Self, Int32) -> Array[(Int32, Int32)] raise ArgueError
 pub fn GroundedTrace::labels(Self) -> Array[Label]
+pub fn GroundedTrace::proof_slice(Self, Int32, max_nodes? : Int32) -> ProofSlice raise ArgueError
 pub fn GroundedTrace::reason(Self, Int32) -> GroundedReason raise ArgueError
 pub fn GroundedTrace::settlement_order(Self) -> Array[Int32]
 pub fn GroundedTrace::to_json(Self, NamedFramework) -> Json raise ArgueError
@@ -302,6 +309,7 @@ pub fn NamedFramework::analysis_json(Self) -> Json raise ArgueError
 pub fn NamedFramework::compare_revision(Self, Self, Semantics, limits? : SearchLimits) -> RevisionComparison raise ArgueError
 pub fn NamedFramework::describe(Self, Array[Int32]) -> Array[String] raise ArgueError
 pub fn NamedFramework::diff(Self, Self) -> GraphDiff
+pub fn NamedFramework::explain(Self, String, Semantics, limits? : SearchLimits) -> ArgumentExplanation raise ArgueError
 pub fn NamedFramework::find(Self, String) -> Int32?
 pub fn NamedFramework::framework(Self) -> Framework
 pub fn NamedFramework::induced_names(Self, Array[String]) -> Self raise ArgueError
@@ -321,6 +329,13 @@ pub fn NamedFramework::to_json_text(Self) -> String
 pub fn NamedFramework::to_tgf(Self) -> String raise ArgueError
 pub fn NamedFramework::verify_family(Self, Semantics, Array[Array[String]], limits? : SearchLimits) -> FamilyVerification raise ArgueError
 pub fn NamedFramework::verify_family_json(Self, Json, limits? : SearchLimits) -> FamilyVerification raise ArgueError
+
+pub struct ProofSlice {
+  // private fields
+}
+pub fn ProofSlice::is_complete(Self) -> Bool
+pub fn ProofSlice::nodes(Self) -> Array[Int32]
+pub fn ProofSlice::to_json(Self, NamedFramework) -> Json raise ArgueError
 
 pub struct Reachability {
   // private fields
