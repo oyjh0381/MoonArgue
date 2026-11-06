@@ -41,8 +41,10 @@ each side independent search limits.
 
 Search limits: maxArguments 0–256 (default 128), maxSteps 1–100,000,000 (default
 1,000,000), maxExtensions 1–100,000 (default 10,000). The argument cap applies
-to unresolved exact subproblems. Steps charge DFS, maximality comparisons and
-component products; bounded linear preprocessing is separate. Preferred
+to the entire framework/component requiring enumeration, including nodes already
+settled by grounded. Enumeration is skipped when grounded itself is stable.
+Steps charge DFS, maximality comparisons and component products; construction,
+sorting and grounded preprocessing are separate. Preferred
 intermediate complete candidates count toward maxExtensions.
 
 Optional buildLimits has maxArguments, maxAttacks, maxIdentityUnits and
