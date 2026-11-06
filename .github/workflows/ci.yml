@@ -4,17 +4,38 @@ permissions:
   contents: read
 jobs:
   portable:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # Build before setup-core bundles the official standard library.
+      - name: Prepare Windows compiler path compatibility
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./tools/windows/build-shim.ps1
+          $shim = (Resolve-Path '_build/windows-path-shims').Path
+          "MOONC_OVERRIDE=$shim/moonc.exe" >> $env:GITHUB_ENV
+          "MOONFMT_OVERRIDE=$shim/moonfmt.exe" >> $env:GITHUB_ENV
+          "MOONINFO_OVERRIDE=$shim/mooninfo.exe" >> $env:GITHUB_ENV
       - uses: hustcer/setup-moonbit@v1
         with:
           version: '0.10.16+b1a0e846e'
           core-version: '0.10.16+b1a0e846e'
-      - run: moon fmt --check
-      - run: moon check --target wasm-gc --deny-warn
-      - run: moon build --target wasm-gc --deny-warn
-      - run: moon test --target wasm-gc --deny-warn
-      - run: moon run examples/basic --target wasm-gc
-      - run: moon info && git diff --exit-code
-      - run: python3 tools/count_moonbit.py
+      - run: moon version --all
+      - name: Check, test, build and run scenarios
+        shell: pwsh
+        run: ./tools/check.ps1
+      - run: python -B tools/count_moonbit.py 4001
+      - run: python -B tools/verify_cli.py --stress
+      - run: python -B tools/verify_package.py
+      - run: git diff --exit-code

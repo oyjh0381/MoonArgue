@@ -1,6 +1,10 @@
-param([string]$PathShimDirectory = '')
+param(
+    [string]$PathShimDirectory = '',
+    [ValidateSet('all', 'wasm', 'wasm-gc', 'js', 'native')]
+    [string]$Target = 'all'
+)
 $ErrorActionPreference = 'Stop'
-$moonPath = Join-Path $env:USERPROFILE '.moon\bin\moon.exe'
+$moonPath = (Get-Command moon -ErrorAction Stop).Source
 $saved = @{}
 $overrides = @{
     MOONC_OVERRIDE = 'moonc.exe'
@@ -29,10 +33,14 @@ try {
     }
     $checks = @(
         @{ Args = @('fmt', '--check') },
-        @{ Args = @('check', '--deny-warn') },
-        @{ Args = @('test', '--deny-warn') },
-        @{ Args = @('build', '--deny-warn') },
+        @{ Args = @('check', '--target', $Target, '--deny-warn') },
+        @{ Args = @('test', '--target', $Target, '--deny-warn') },
+        @{ Args = @('build', '--target', $Target, '--deny-warn') },
         @{ Args = @('run', 'examples/basic') },
+        @{ Args = @('run', 'examples/configuration') },
+        @{ Args = @('run', 'examples/alarms') },
+        @{ Args = @('run', 'examples/knowledge') },
+        @{ Args = @('run', 'examples/review') },
         @{ Args = @('info') }
     )
     foreach ($check in $checks) {

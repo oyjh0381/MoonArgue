@@ -1,4 +1,4 @@
-"""Conservative early-stage source count, not an official contest LOC verdict.
+"""Conservative production source count, not an official contest LOC verdict.
 
 Excludes tests, examples, generated files, blank/comment-only lines and lines
 containing only structural punctuation. Current production syntax uses line
