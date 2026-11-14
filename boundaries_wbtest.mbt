@@ -46,7 +46,7 @@ test "strict format parsers reject unknown declarations and lossy labels" {
     ] {
     assert_true(rejects(() => ignore(parse_tgf(text))))
   }
-  let lone = "😀".view(end_offset=1).to_owned()
+  let lone = "😀".unsafe_view(start=0, end=1).to_owned()
   assert_true(!valid_unicode(lone))
   assert_true(rejects(() => ignore(parse_apx("arg('" + lone + "')."))))
   assert_true(rejects(() => ignore(parse_tgf(lone + "\n#\n"))))

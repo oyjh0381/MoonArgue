@@ -1,11 +1,12 @@
 ///|
 /// NoExtensions is deliberately not vacuous skeptical acceptance.
+#derive(Eq, Debug)
 pub(all) enum Verdict {
   Yes
   No
   Unknown
   NoExtensions
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Verdict with Eq::{equal, not_equal}

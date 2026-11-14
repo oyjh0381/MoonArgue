@@ -1,10 +1,11 @@
 ///|
 /// An argument's grounded status. Undecided does not mean false.
+#derive(Eq, Debug)
 pub(all) enum Label {
   Accepted
   Rejected
   Undecided
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Label with Eq::{equal, not_equal}

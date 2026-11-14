@@ -1,10 +1,11 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum Semantics {
   Grounded
   Complete
   Preferred
   Stable
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Semantics with Eq::{equal, not_equal}

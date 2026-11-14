@@ -59,7 +59,9 @@ fn JsonlFramer::push_impl(
   let mut begin = 0
   for i = 0; i < units.length(); i = i + 1 {
     if units[i].to_int() == 10 {
-      self.append_view(chunk.view(start_offset=begin, end_offset=i))
+      // Preserve raw UTF-16 units until a full line can be validated. Both
+      // offsets come from the code-unit scan, so they are in bounds.
+      self.append_view(chunk.unsafe_view(start=begin, end=i))
       self.session.push_line(self.buffer.to_string())
       self.buffer.reset()
       self.pending_units = 0
@@ -67,7 +69,7 @@ fn JsonlFramer::push_impl(
     }
   }
   if begin < chunk.length() {
-    self.append_view(chunk.view(start_offset=begin))
+    self.append_view(chunk.unsafe_view(start=begin, end=units.length()))
   }
 }
 

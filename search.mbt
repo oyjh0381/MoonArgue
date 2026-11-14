@@ -25,12 +25,13 @@ pub fn SearchLimits::validate(self : SearchLimits) -> Unit raise ArgueError {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Completion {
   Exhaustive
   StepLimit
   ExtensionLimit
   WitnessFound
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Completion with Eq::{equal, not_equal}

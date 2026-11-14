@@ -29,8 +29,8 @@ jobs:
           "MOONINFO_OVERRIDE=$shim/mooninfo.exe" >> $env:GITHUB_ENV
       - uses: hustcer/setup-moonbit@v1
         with:
-          version: '0.10.16+b1a0e846e'
-          core-version: '0.10.16+b1a0e846e'
+          version: '0.10.20+65efd5b93'
+          core-version: '0.10.20+65efd5b93'
       - run: moon version --all
       - name: Check, test, build and run scenarios
         shell: pwsh

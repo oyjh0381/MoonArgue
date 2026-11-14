@@ -1,7 +1,8 @@
 ///|
+#derive(Debug)
 pub(all) suberror ArgueError {
   ArgueError(String)
-} derive(Debug)
+}
 
 ///|
 pub extend ArgueError with Debug::{to_repr}

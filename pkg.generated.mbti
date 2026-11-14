@@ -3,18 +3,19 @@ package "local/moonargue"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub fn build_limits_from_json(Json) -> BuildLimits raise ArgueError
+pub fn build_limits_from_json(@json.Json) -> BuildLimits raise ArgueError
 
-pub fn canonical_json(Json) -> String raise ArgueError
+pub fn canonical_json(@json.Json) -> String raise ArgueError
 
-pub fn certificate_from_json(NamedFramework, Json) -> GroundedCertificate raise ArgueError
+pub fn certificate_from_json(NamedFramework, @json.Json) -> GroundedCertificate raise ArgueError
 
-pub fn changes_from_json(Json) -> Array[GraphChange] raise ArgueError
+pub fn changes_from_json(@json.Json) -> Array[GraphChange] raise ArgueError
 
-pub fn changes_to_json(Array[GraphChange]) -> Json
+pub fn changes_to_json(Array[GraphChange]) -> @json.Json
 
 pub fn cli_help() -> String
 
@@ -22,9 +23,9 @@ pub fn compose_frameworks(Array[NamedFramework]) -> ComposedFramework raise Argu
 
 pub fn create_framework(Int32, Array[(Int32, Int32)], limits? : BuildLimits) -> Framework raise ArgueError
 
-pub fn framework_from_json(Json, limits? : BuildLimits) -> NamedFramework raise ArgueError
+pub fn framework_from_json(@json.Json, limits? : BuildLimits) -> NamedFramework raise ArgueError
 
-pub fn labelling_from_json(NamedFramework, Json) -> LabellingAudit raise ArgueError
+pub fn labelling_from_json(NamedFramework, @json.Json) -> LabellingAudit raise ArgueError
 
 pub fn parse_apx(String) -> NamedFramework raise ArgueError
 
@@ -32,13 +33,13 @@ pub fn parse_framework(String, String) -> NamedFramework raise ArgueError
 
 pub fn parse_framework_json(String) -> NamedFramework raise ArgueError
 
-pub fn parse_json_text(String) -> Json raise ArgueError
+pub fn parse_json_text(String) -> @json.Json raise ArgueError
 
 pub fn parse_query_mode(String) -> QueryMode raise ArgueError
 
 pub fn parse_request(String) -> Request raise ArgueError
 
-pub fn parse_response_json(String) -> Json raise ArgueError
+pub fn parse_response_json(String) -> @json.Json raise ArgueError
 
 pub fn parse_semantics(String) -> Semantics raise ArgueError
 
@@ -52,23 +53,24 @@ pub fn process_request(String) -> String raise ArgueError
 
 pub fn process_request_safe(String) -> String
 
-pub fn request_from_json(Json) -> Request raise ArgueError
+pub fn request_from_json(@json.Json) -> Request raise ArgueError
 
 pub fn response_exit_code(String) -> Int32 raise ArgueError
 
-pub fn search_limits_from_json(Json) -> SearchLimits raise ArgueError
+pub fn search_limits_from_json(@json.Json) -> SearchLimits raise ArgueError
 
 pub fn valid_unicode(String) -> Bool
 
 pub fn validate_identity(String) -> Unit raise ArgueError
 
 // Errors
+#derive(@debug.Debug)
 pub(all) suberror ArgueError {
   ArgueError(String)
-} derive(@debug.Debug)
+}
 pub fn ArgueError::code(Self) -> String
 pub fn ArgueError::message(Self) -> String
-pub fn ArgueError::to_json(Self) -> Json
+pub fn ArgueError::to_json(Self) -> @json.Json
 pub fn ArgueError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
@@ -79,14 +81,14 @@ pub fn Acceptance::argument(Self) -> Int32
 pub fn Acceptance::counterexample(Self) -> ArgumentSet?
 pub fn Acceptance::credulous(Self) -> Verdict
 pub fn Acceptance::skeptical(Self) -> Verdict
-pub fn Acceptance::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn Acceptance::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 pub fn Acceptance::witness(Self) -> ArgumentSet?
 
 pub struct ArgumentExplanation {
   // private fields
 }
 pub fn ArgumentExplanation::is_exhaustive(Self) -> Bool
-pub fn ArgumentExplanation::to_json(Self) -> Json raise ArgueError
+pub fn ArgumentExplanation::to_json(Self) -> @json.Json raise ArgueError
 pub fn ArgumentExplanation::to_text(Self) -> String raise ArgueError
 
 pub struct ArgumentSet {
@@ -116,7 +118,7 @@ pub(all) struct BuildLimits {
 }
 pub fn BuildLimits::check(Self, Array[String], Int32) -> Unit raise ArgueError
 pub fn BuildLimits::default() -> Self
-pub fn BuildLimits::to_json(Self) -> Json
+pub fn BuildLimits::to_json(Self) -> @json.Json
 pub fn BuildLimits::validate(Self) -> Unit raise ArgueError
 
 pub struct CertificateCheck {
@@ -124,7 +126,7 @@ pub struct CertificateCheck {
 }
 pub fn CertificateCheck::is_valid(Self) -> Bool
 pub fn CertificateCheck::issues(Self) -> Array[(Int32, String)]
-pub fn CertificateCheck::to_json(Self) -> Json raise ArgueError
+pub fn CertificateCheck::to_json(Self) -> @json.Json raise ArgueError
 
 pub struct CommandPlan {
   // private fields
@@ -134,12 +136,13 @@ pub fn CommandPlan::display(Self) -> String?
 pub fn CommandPlan::execute_text(Self, String, String?) -> String raise ArgueError
 pub fn CommandPlan::input_path(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Completion {
   Exhaustive
   StepLimit
   ExtensionLimit
   WitnessFound
-} derive(Eq, @debug.Debug)
+}
 pub fn Completion::equal(Self, Self) -> Bool
 pub fn Completion::name(Self) -> String
 pub fn Completion::not_equal(Self, Self) -> Bool
@@ -154,7 +157,7 @@ pub fn ComposedFramework::framework(Self) -> NamedFramework
 pub fn ComposedFramework::lift(Self, Int32, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn ComposedFramework::mapping(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn ComposedFramework::project(Self, Int32, ArgumentSet) -> ArgumentSet raise ArgueError
-pub fn ComposedFramework::to_json(Self) -> Json raise ArgueError
+pub fn ComposedFramework::to_json(Self) -> @json.Json raise ArgueError
 
 pub struct Condensation {
   // private fields
@@ -169,7 +172,7 @@ pub struct ConditionalReport {
 pub fn ConditionalReport::extensions(Self) -> Array[ArgumentSet]
 pub fn ConditionalReport::is_exhaustive(Self) -> Bool
 pub fn ConditionalReport::query(Self, Int32) -> Acceptance raise ArgueError
-pub fn ConditionalReport::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn ConditionalReport::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 
 pub struct Decision {
   // private fields
@@ -177,14 +180,14 @@ pub struct Decision {
 pub fn Decision::certificate(Self) -> ArgumentSet?
 pub fn Decision::is_decisive(Self) -> Bool
 pub fn Decision::stats(Self) -> SearchStats
-pub fn Decision::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn Decision::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 pub fn Decision::verdict(Self) -> Verdict
 
 pub struct DefenceCertificate {
   // private fields
 }
 pub fn DefenceCertificate::is_defended(Self) -> Bool
-pub fn DefenceCertificate::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn DefenceCertificate::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 pub fn DefenceCertificate::unanswered(Self) -> Array[Int32]
 pub fn DefenceCertificate::witnesses(Self) -> Array[(Int32, Int32)]
 
@@ -194,7 +197,7 @@ pub struct ExtensionAudit {
 pub fn ExtensionAudit::conflicts(Self) -> Array[(Int32, Int32)]
 pub fn ExtensionAudit::larger_extension(Self) -> ArgumentSet?
 pub fn ExtensionAudit::omitted_defended(Self) -> Array[Int32]
-pub fn ExtensionAudit::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn ExtensionAudit::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 pub fn ExtensionAudit::uncovered(Self) -> Array[Int32]
 pub fn ExtensionAudit::undefended(Self) -> Array[(Int32, Int32)]
 pub fn ExtensionAudit::verdict(Self) -> Verdict
@@ -206,14 +209,14 @@ pub fn FamilyComparison::common(Self) -> Array[ArgumentSet]
 pub fn FamilyComparison::is_exhaustive(Self) -> Bool
 pub fn FamilyComparison::left_only(Self) -> Array[ArgumentSet]?
 pub fn FamilyComparison::right_only(Self) -> Array[ArgumentSet]?
-pub fn FamilyComparison::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn FamilyComparison::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 
 pub struct FamilyVerification {
   // private fields
 }
 pub fn FamilyVerification::completeness(Self) -> Verdict
 pub fn FamilyVerification::soundness(Self) -> Verdict
-pub fn FamilyVerification::to_json(Self) -> Json raise ArgueError
+pub fn FamilyVerification::to_json(Self) -> @json.Json raise ArgueError
 
 pub struct Framework {
   // private fields
@@ -275,7 +278,7 @@ pub struct GraphDiff {
 }
 pub fn GraphDiff::changes(Self) -> Array[GraphChange]
 pub fn GraphDiff::is_structurally_equal(Self) -> Bool
-pub fn GraphDiff::to_json(Self) -> Json
+pub fn GraphDiff::to_json(Self) -> @json.Json
 
 pub(all) struct GraphSummary {
   arguments : Int32
@@ -292,13 +295,13 @@ pub(all) struct GraphSummary {
   acyclic : Bool
   off_diagonal_density : Double
 }
-pub fn GraphSummary::to_json(Self) -> Json
+pub fn GraphSummary::to_json(Self) -> @json.Json
 
 pub struct GroundedCertificate {
   // private fields
 }
 pub fn GroundedCertificate::check(Self) -> CertificateCheck
-pub fn GroundedCertificate::to_json(Self) -> Json raise ArgueError
+pub fn GroundedCertificate::to_json(Self) -> @json.Json raise ArgueError
 
 pub(all) struct GroundedReason {
   argument : Int32
@@ -316,7 +319,7 @@ pub fn GroundedTrace::labels(Self) -> Array[Label]
 pub fn GroundedTrace::proof_slice(Self, Int32, max_nodes? : Int32) -> ProofSlice raise ArgueError
 pub fn GroundedTrace::reason(Self, Int32) -> GroundedReason raise ArgueError
 pub fn GroundedTrace::settlement_order(Self) -> Array[Int32]
-pub fn GroundedTrace::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn GroundedTrace::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 pub fn GroundedTrace::verify(Self) -> Bool raise ArgueError
 
 pub struct JsonlFramer {
@@ -342,7 +345,7 @@ pub struct JsonlResult {
 pub fn JsonlResult::exit_code(Self) -> Int32
 pub fn JsonlResult::output(Self) -> String
 pub fn JsonlResult::records(Self) -> Int32
-pub fn JsonlResult::summary(Self) -> Json
+pub fn JsonlResult::summary(Self) -> @json.Json
 
 pub struct JsonlSession {
   // private fields
@@ -351,11 +354,12 @@ pub fn JsonlSession::finish(Self) -> JsonlResult raise ArgueError
 pub fn JsonlSession::new(limits? : JsonlLimits) -> Self raise ArgueError
 pub fn JsonlSession::push_line(Self, String) -> Unit raise ArgueError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Label {
   Accepted
   Rejected
   Undecided
-} derive(Eq, @debug.Debug)
+}
 pub fn Label::equal(Self, Self) -> Bool
 pub fn Label::not_equal(Self, Self) -> Bool
 pub fn Label::to_repr(Self) -> @debug.Repr
@@ -368,13 +372,13 @@ pub fn LabellingAudit::extension(Self) -> ArgumentSet raise ArgueError
 pub fn LabellingAudit::is_complete(Self) -> Bool
 pub fn LabellingAudit::is_grounded(Self) -> Bool
 pub fn LabellingAudit::is_stable(Self) -> Bool
-pub fn LabellingAudit::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn LabellingAudit::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 pub fn LabellingAudit::violations(Self) -> Array[(Int32, String)]
 
 pub struct NamedFramework {
   // private fields
 }
-pub fn NamedFramework::analysis_json(Self) -> Json raise ArgueError
+pub fn NamedFramework::analysis_json(Self) -> @json.Json raise ArgueError
 pub fn NamedFramework::compare_revision(Self, Self, Semantics, limits? : SearchLimits) -> RevisionComparison raise ArgueError
 pub fn NamedFramework::describe(Self, Array[Int32]) -> Array[String] raise ArgueError
 pub fn NamedFramework::diff(Self, Self) -> GraphDiff
@@ -396,11 +400,11 @@ pub fn NamedFramework::resolve(Self, Array[String]) -> Array[Int32] raise ArgueE
 pub fn NamedFramework::serialize(Self, String) -> String raise ArgueError
 pub fn NamedFramework::to_apx(Self) -> String
 pub fn NamedFramework::to_dot(Self) -> String raise ArgueError
-pub fn NamedFramework::to_json(Self) -> Json
+pub fn NamedFramework::to_json(Self) -> @json.Json
 pub fn NamedFramework::to_json_text(Self) -> String
 pub fn NamedFramework::to_tgf(Self) -> String raise ArgueError
 pub fn NamedFramework::verify_family(Self, Semantics, Array[Array[String]], limits? : SearchLimits) -> FamilyVerification raise ArgueError
-pub fn NamedFramework::verify_family_json(Self, Json, limits? : SearchLimits) -> FamilyVerification raise ArgueError
+pub fn NamedFramework::verify_family_json(Self, @json.Json, limits? : SearchLimits) -> FamilyVerification raise ArgueError
 
 pub struct ProofSlice {
   // private fields
@@ -408,12 +412,13 @@ pub struct ProofSlice {
 pub fn ProofSlice::is_complete(Self) -> Bool
 pub fn ProofSlice::nodes(Self) -> Array[Int32]
 pub fn ProofSlice::to_dot(Self, NamedFramework) -> String raise ArgueError
-pub fn ProofSlice::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn ProofSlice::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum QueryMode {
   Credulous
   Skeptical
-} derive(Eq, @debug.Debug)
+}
 pub fn QueryMode::equal(Self, Self) -> Bool
 pub fn QueryMode::name(Self) -> String
 pub fn QueryMode::not_equal(Self, Self) -> Bool
@@ -425,12 +430,12 @@ pub struct Reachability {
 pub fn Reachability::distance(Self, Int32) -> Int32? raise ArgueError
 pub fn Reachability::nodes(Self) -> Array[Int32]
 pub fn Reachability::path(Self, Int32) -> Array[Int32]? raise ArgueError
-pub fn Reachability::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn Reachability::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 
 pub struct Request {
   // private fields
 }
-pub fn Request::execute(Self) -> Json raise ArgueError
+pub fn Request::execute(Self) -> @json.Json raise ArgueError
 pub fn Request::framework(Self) -> NamedFramework
 pub fn Request::limits(Self) -> SearchLimits
 pub fn Request::semantics(Self) -> Semantics
@@ -440,7 +445,7 @@ pub struct RevisionComparison {
 }
 pub fn RevisionComparison::diff(Self) -> GraphDiff
 pub fn RevisionComparison::is_exhaustive(Self) -> Bool
-pub fn RevisionComparison::to_json(Self) -> Json raise ArgueError
+pub fn RevisionComparison::to_json(Self) -> @json.Json raise ArgueError
 
 pub(all) struct SearchLimits {
   max_arguments : Int32
@@ -448,7 +453,7 @@ pub(all) struct SearchLimits {
   max_extensions : Int32
 }
 pub fn SearchLimits::default() -> Self
-pub fn SearchLimits::to_json(Self) -> Json
+pub fn SearchLimits::to_json(Self) -> @json.Json
 pub fn SearchLimits::validate(Self) -> Unit raise ArgueError
 
 pub struct SearchReport {
@@ -466,7 +471,7 @@ pub fn SearchReport::queries(Self) -> Array[Acceptance] raise ArgueError
 pub fn SearchReport::query(Self, Int32) -> Acceptance raise ArgueError
 pub fn SearchReport::semantics(Self) -> Semantics
 pub fn SearchReport::stats(Self) -> SearchStats
-pub fn SearchReport::to_json(Self, NamedFramework) -> Json raise ArgueError
+pub fn SearchReport::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 
 pub(all) struct SearchStats {
   steps : Int32
@@ -474,12 +479,13 @@ pub(all) struct SearchStats {
   conflicts_pruned : Int32
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Semantics {
   Grounded
   Complete
   Preferred
   Stable
-} derive(Eq, @debug.Debug)
+}
 pub fn Semantics::equal(Self, Self) -> Bool
 pub fn Semantics::name(Self) -> String
 pub fn Semantics::not_equal(Self, Self) -> Bool
@@ -495,12 +501,13 @@ pub fn Subframework::original(Self, Int32) -> Int32 raise ArgueError
 pub fn Subframework::original_nodes(Self) -> Array[Int32]
 pub fn Subframework::project(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Verdict {
   Yes
   No
   Unknown
   NoExtensions
-} derive(Eq, @debug.Debug)
+}
 pub fn Verdict::equal(Self, Self) -> Bool
 pub fn Verdict::name(Self) -> String
 pub fn Verdict::not_equal(Self, Self) -> Bool

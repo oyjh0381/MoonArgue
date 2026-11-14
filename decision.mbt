@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum QueryMode {
   Credulous
   Skeptical
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend QueryMode with Eq::{equal, not_equal}

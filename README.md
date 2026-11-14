@@ -6,7 +6,7 @@ MoonBit 原生的有限抽象论证库：输入具有明确身份的理由与有
 
 ## 快速运行
 
-需要 MoonBit 0.10.16（本地验证版本）及 Node.js 22+；Native 后端另需 C 编译器。在已配置 MoonBit PATH 的终端执行：
+使用 MoonBit 0.10.20（CI 固定为 `0.10.20+65efd5b93`）及 Node.js 22+。Native 后端另需 C 编译器。在已配置 MoonBit PATH 的终端执行以下命令。
 
 ```sh
 moon check --target all --deny-warn
@@ -16,7 +16,7 @@ moon run examples/review
 moon run cmd/main --target js -- solve examples/data/review.json --semantics preferred
 ```
 
-Windows 0.10.16 的构建驱动有扩展路径兼容问题，本仓库提供带 Apache-2.0 许可的可选适配器，需要 MSVC Build Tools：
+Windows 构建可使用仓库内的扩展路径适配器。运行以下命令需要 MSVC Build Tools。适配器采用 Apache-2.0 许可证。
 
 ```powershell
 ./tools/check.ps1
