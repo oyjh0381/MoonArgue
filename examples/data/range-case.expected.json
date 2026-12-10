@@ -1,0 +1,9 @@
+{
+  "grounded": [[]],
+  "complete": [[], ["a"], ["c"]],
+  "preferred": [["a"], ["c"]],
+  "stable": [],
+  "semi-stable": [["a"]],
+  "stage": [["a"], ["c", "d"]],
+  "ideal": [[]]
+}

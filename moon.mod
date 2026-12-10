@@ -1,8 +1,10 @@
-name = "local/moonargue"
+name = "oyjh0381/moonargue"
 
 version = "0.1.0"
 
 readme = "README.md"
+
+repository = "https://github.com/oyjh0381/MoonArgue"
 
 license = "MIT"
 

@@ -153,6 +153,12 @@ pub fn ArgumentExplanation::to_text(
         dot_quote(self.model.name(pair.0)),
       )
     }
+    for attacker in defence.unanswered {
+      lines.push(
+        "Unanswered attacker in witness: " +
+        dot_quote(self.model.name(attacker)),
+      )
+    }
   }
   lines.push(
     "Interpretation is relative to the supplied attack graph, not factual truth.",

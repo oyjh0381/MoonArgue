@@ -34,7 +34,7 @@ order follows declarations; no normalization or entity matching occurs.
 | verify-family | claim, limits? | Check extension soundness/completeness |
 | review-labelling | claim | Check complete/stable/grounded labels |
 
-Semantics defaults to grounded. Mode is credulous or skeptical. Members and
+Semantics accepts grounded, complete, preferred, stable, semi-stable, stage and ideal, and defaults to grounded. Mode is credulous or skeptical. Members and
 hypotheses contain unique identities. Strategy is direct/components and applies
 only to solve/query. Other is a framework object, not a path. Comparisons give
 each side independent search limits.
@@ -44,8 +44,7 @@ Search limits: maxArguments 0–256 (default 128), maxSteps 1–100,000,000 (def
 to the entire framework/component requiring enumeration, including nodes already
 settled by grounded. Enumeration is skipped when grounded itself is stable.
 Steps charge DFS, maximality comparisons and component products; construction,
-sorting and grounded preprocessing are separate. Preferred
-intermediate complete candidates count toward maxExtensions.
+sorting and grounded preprocessing are separate. Preferred and semi-stable intermediate complete candidates, and stage conflict-free candidates, count toward maxExtensions. Range construction is preprocessing; maximality comparisons are charged. Ideal requires a complete preferred basis.
 
 Optional buildLimits has maxArguments, maxAttacks, maxIdentityUnits and
 maxTotalIdentityUnits. These may lower the README hard caps. JSON checks array
@@ -57,8 +56,7 @@ ok=false, complete=false and an E-prefixed code/message. Negative business
 conclusions (verdict=no or valid=false) are completed computations, not transport
 errors. A decisive query can have complete=true and searchCompletion=witness-found:
 the decision is proven, the extension family is not exhaustive. No extensions
-uses no-extensions instead of vacuous skeptical acceptance. Partial preferred
-families are withheld.
+uses no-extensions instead of vacuous skeptical acceptance. Partial preferred, semi-stable, stage and ideal families are withheld.
 
 CLI options mirror fields. --members/--required/--forbidden/--build-limits take
 JSON values; --claim/--changes/--other take readonly paths. Primary input is a

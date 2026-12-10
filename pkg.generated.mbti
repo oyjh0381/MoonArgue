@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "local/moonargue"
+package "oyjh0381/moonargue"
 
 import {
   "moonbitlang/core/debug",
@@ -242,6 +242,7 @@ pub fn Framework::grounded(Self) -> Array[Label]
 pub fn Framework::grounded_set(Self) -> ArgumentSet
 pub fn Framework::grounded_trace(Self) -> GroundedTrace
 pub fn Framework::has_attack(Self, Int32, Int32) -> Bool raise ArgueError
+pub fn Framework::ideal(Self, limits? : SearchLimits) -> IdealReport raise ArgueError
 pub fn Framework::induced(Self, Array[Int32]) -> Subframework raise ArgueError
 pub fn Framework::influence_cone(Self, Int32) -> Subframework raise ArgueError
 pub fn Framework::is_acyclic(Self) -> Bool
@@ -321,6 +322,12 @@ pub fn GroundedTrace::reason(Self, Int32) -> GroundedReason raise ArgueError
 pub fn GroundedTrace::settlement_order(Self) -> Array[Int32]
 pub fn GroundedTrace::to_json(Self, NamedFramework) -> @json.Json raise ArgueError
 pub fn GroundedTrace::verify(Self) -> Bool raise ArgueError
+
+pub struct IdealReport {
+  // private fields
+}
+pub fn IdealReport::basis(Self) -> SearchReport
+pub fn IdealReport::extension(Self) -> ArgumentSet?
 
 pub struct JsonlFramer {
   // private fields
@@ -485,6 +492,9 @@ pub(all) enum Semantics {
   Complete
   Preferred
   Stable
+  SemiStable
+  Stage
+  Ideal
 }
 pub fn Semantics::equal(Self, Self) -> Bool
 pub fn Semantics::name(Self) -> String

@@ -16,6 +16,9 @@ fn reference_extensions(
 ) -> Array[Int32] {
   let complete = []
   let stable = []
+  let conflict_free = []
+  let admissible = []
+  let ranges : Map[Int32, Int32] = Map([])
   for mask = 0; mask < 1 << n; mask = mask + 1 {
     let selected = Array::makei(n, i => (mask & (1 << i)) != 0)
     let mut conflict = false
@@ -28,11 +31,25 @@ fn reference_extensions(
         }
       }
     }
+    let mut range = mask
+    for i in 0..<n {
+      if attacked[i] {
+        range = range | (1 << i)
+      }
+    }
+    ranges[mask] = range
+    if !conflict {
+      conflict_free.push(mask)
+    }
     let defended = Array::make(n, true)
     for e in edges {
       if !attacked[e.0] {
         defended[e.1] = false
       }
+    }
+    if !conflict &&
+      Array::makei(n, i => !selected[i] || defended[i]).all(x => x) {
+      admissible.push(mask)
     }
     if !conflict && selected == defended {
       complete.push(mask)
@@ -53,11 +70,35 @@ fn reference_extensions(
       }
       [intersection]
     }
+    Stage | SemiStable => {
+      let family = if semantics == Stage { conflict_free } else { complete }
+      family.filter(a => {
+        !family.any(b => {
+          ranges[a] != ranges[b] && (ranges[a] & ranges[b]) == ranges[a]
+        })
+      })
+    }
+    Ideal => {
+      let preferred = complete.filter(a => {
+        !complete.any(b => a != b && (a & b) == a)
+      })
+      let mut common = (1 << n) - 1
+      for extension in preferred {
+        common = common & extension
+      }
+      let mut ideal = 0
+      for mask in admissible {
+        if (mask & common) == mask {
+          ideal = ideal | mask
+        }
+      }
+      [ideal]
+    }
   }
 }
 
 ///|
-test "all four semantics and certificates agree with independent small-graph definitions" {
+test "seven semantics and certificates agree with independent small-graph definitions" {
   for n = 0; n <= 3; n = n + 1 {
     for bits = 0; bits < 1 << (n * n); bits = bits + 1 {
       let edges = []
@@ -70,7 +111,16 @@ test "all four semantics and certificates agree with independent small-graph def
       }
       let g = Framework::new(n, edges).unwrap()
       assert_true(g.grounded_trace().verify())
-      for semantics in [Grounded, Complete, Preferred, Stable] {
+      for
+        semantics in [
+          Grounded,
+          Complete,
+          Preferred,
+          Stable,
+          SemiStable,
+          Stage,
+          Ideal,
+        ] {
         let actual = g.solve(semantics).extensions().map(set_code)
         actual.sort()
         let expected = reference_extensions(n, edges, semantics)

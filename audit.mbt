@@ -114,6 +114,25 @@ pub fn Framework::audit_extension(
           }
         }
       }
+    Stage | SemiStable | Ideal => {
+      let basic = if semantics == Stage {
+        conflicts.is_empty()
+      } else {
+        conflicts.is_empty() && undefended.is_empty() && omitted.is_empty()
+      }
+      if !basic {
+        No
+      } else {
+        let report = self.solve_components(semantics, limits~)
+        if report.results.any(set => set.same_members(members)) {
+          Yes
+        } else if report.is_exhaustive() {
+          No
+        } else {
+          Unknown
+        }
+      }
+    }
   }
   {
     graph: self,

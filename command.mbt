@@ -14,7 +14,7 @@ pub fn cli_help() -> String {
     "MoonArgue 0.1.0 — explicit finite argumentation", "Usage: moonargue <command> <file|-> [options]",
     "Commands: request solve query decide grounded analyze explain convert audit defence reach",
     "          patch compare condition compare-semantics certificate verify-certificate verify-family review-labelling jsonl",
-    "--format json|apx|tgf       input model format (default json)", "--semantics grounded|complete|preferred|stable",
+    "--format json|apx|tgf       input model format (default json)", "--semantics grounded|complete|preferred|stable|semi-stable|stage|ideal",
     "--argument ID              query, defence or reach target", "--members '[\"ID\"]'       audit/defence argument set as JSON",
     "--max-steps N --max-extensions N --max-arguments N", "--strategy direct|components",
     "--to json|apx|tgf|dot      conversion output format", "--reverse                  reach through incoming attacks",

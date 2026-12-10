@@ -120,7 +120,8 @@ fn Framework::can_include(
 
 ///|
 /// Iterative conflict-pruned enumeration; no call-stack growth with graph depth.
-/// Preferred results are withheld unless the entire complete family is known.
+/// Maximality-based results are withheld until their complete candidate family
+/// and the required inclusion comparisons have been checked.
 fn Framework::solve_internal(
   self : Framework,
   semantics : Semantics,
@@ -128,6 +129,19 @@ fn Framework::solve_internal(
   goal~ : (Int32, Bool)? = None,
 ) -> SearchReport raise ArgueError {
   limits.validate()
+  if semantics == Ideal {
+    let report = self.ideal(limits~)
+    return {
+      graph: self,
+      semantics,
+      completion: report.basis().completion(),
+      results: match report.extension() {
+        Some(set) => [set]
+        None => []
+      },
+      statistics: report.basis().stats(),
+    }
+  }
   if semantics == Grounded {
     return {
       graph: self,
@@ -168,8 +182,9 @@ fn Framework::solve_internal(
       leaves = leaves + 1
       let qualifies = match semantics {
         Stable => self.is_stable(selected)
-        Complete | Preferred => self.is_complete(selected)
-        Grounded => false
+        Complete | Preferred | SemiStable => self.is_complete(selected)
+        Stage => true // Enumeration already prunes conflicts and self-attacks.
+        Grounded | Ideal => false
       }
       if qualifies {
         if candidates.length() >= limits.max_extensions {
@@ -210,21 +225,30 @@ fn Framework::solve_internal(
       depth = depth - 1
     }
   }
-  let mut results = if semantics != Preferred {
+  let maximal_semantics = semantics == Preferred ||
+    semantics == SemiStable ||
+    semantics == Stage
+  let mut results = if !maximal_semantics {
     candidates
   } else if completion != Exhaustive {
     []
   } else {
+    let comparisons = if semantics == Preferred {
+      candidates
+    } else {
+      candidates.map(set => self.range_of(set))
+    }
     let maximal = []
-    for candidate in candidates {
+    for index, candidate in candidates {
       let mut dominated = false
-      for other in candidates {
+      for other in comparisons {
         if steps >= limits.max_steps {
           completion = StepLimit
           break
         }
         steps = steps + 1
-        if !candidate.same_members(other) && candidate.subset_of(other) {
+        if !comparisons[index].same_members(other) &&
+          comparisons[index].subset_of(other) {
           dominated = true
           break
         }
@@ -238,7 +262,7 @@ fn Framework::solve_internal(
     }
     maximal
   }
-  if semantics == Preferred && completion != Exhaustive {
+  if maximal_semantics && completion != Exhaustive {
     results = []
   }
   {

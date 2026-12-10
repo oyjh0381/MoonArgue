@@ -1,5 +1,5 @@
 import {
-  "local/moonargue" @argue,
+  "oyjh0381/moonargue" @argue,
   "moonbitlang/core/json",
 }
 

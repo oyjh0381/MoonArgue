@@ -42,8 +42,8 @@ pub struct Decision {
 
 ///|
 /// Complete/stable queries stop as soon as a witness or counterexample proves
-/// the requested statement. Preferred candidates require global maximality,
-/// so preferred decisions deliberately use the exhaustive-family route.
+/// the requested statement. Preferred, stage, semi-stable and ideal decisions
+/// require a proved family and deliberately do not use candidate early-stop.
 pub fn Framework::decide(
   self : Framework,
   node : Int32,
@@ -52,7 +52,7 @@ pub fn Framework::decide(
   limits~ : SearchLimits = SearchLimits::default(),
 ) -> Decision raise ArgueError {
   self.require_node(node)
-  let report = if semantics == Preferred || semantics == Grounded {
+  let report = if semantics != Complete && semantics != Stable {
     self.solve_components(semantics, limits~)
   } else {
     self.solve_internal(

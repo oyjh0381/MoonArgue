@@ -40,7 +40,8 @@ pub fn FamilyVerification::to_json(
 ///|
 /// Treats externally supplied extension lists as claims, not trusted results.
 /// Checking each complete/stable/grounded extension is polynomial. Preferred
-/// soundness and exhaustive-family completeness require bounded recomputation.
+/// and other maximal/ideal soundness, and exhaustive-family completeness,
+/// require bounded recomputation.
 pub fn NamedFramework::verify_family(
   self : NamedFramework,
   semantics : Semantics,
@@ -81,8 +82,12 @@ pub fn NamedFramework::verify_family(
       Grounded => set.same_members(self.graph.grounded_set())
       Complete => self.graph.is_complete(set)
       Stable => self.graph.is_stable(set)
-      Preferred =>
-        if !self.graph.admissible(set) {
+      Preferred | SemiStable | Stage | Ideal =>
+        if !(if semantics == Stage {
+            self.graph.conflict_free(set)
+          } else {
+            self.graph.admissible(set)
+          }) {
           false
         } else if reference.is_exhaustive() {
           reference_keys.contains(set_key(set))

@@ -32,7 +32,7 @@ def command(arguments, cwd=root):
 
 
 command(["package", "--frozen"])
-archive = root / "_build/publish/local-moonargue-0.1.0.zip"
+archive = root / "_build/publish/oyjh0381-moonargue-0.1.0.zip"
 work = Path(tempfile.mkdtemp(prefix="package-check-", dir=root / "_build"))
 extracted = work / "package"
 with zipfile.ZipFile(archive) as package:
@@ -50,8 +50,8 @@ command(["check", "--deny-warn"], extracted)
 command(["run", "examples/review"], extracted)
 consumer = work / "consumer"
 consumer.mkdir()
-(consumer / "moon.mod").write_text('name = "local/moonargue-consumer"\nversion = "0.0.1"\nimport { "local/moonargue@0.1.0" }\n', encoding="utf-8")
-(consumer / "moon.pkg").write_text('import { "local/moonargue" @argue }\npkgtype(kind: "executable")\n', encoding="utf-8")
+(consumer / "moon.mod").write_text('name = "oyjh0381/moonargue-consumer"\nversion = "0.0.1"\nimport { "oyjh0381/moonargue@0.1.0" }\n', encoding="utf-8")
+(consumer / "moon.pkg").write_text('import { "oyjh0381/moonargue" @argue }\npkgtype(kind: "executable")\n', encoding="utf-8")
 (consumer / "main.mbt").write_text('''fn main raise {
   let model = @argue.NamedFramework::new(["a", "b"], [("a", "b"), ("b", "a")])
   let result = model.framework().solve(@argue.Preferred)

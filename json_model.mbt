@@ -95,7 +95,10 @@ pub fn parse_json_text(text : String) -> Json raise ArgueError {
   if text.length() > 4000000 {
     raise ArgueError("E_LIMIT: JSON source exceeds four million UTF-16 units")
   }
-  @json.parse(text, max_nesting_depth=64, reject_duplicate_keys=true) catch {
+  guard json_depth_ok(text, 64) else {
+    raise ArgueError("E_JSON: JSON nesting exceeds 64")
+  }
+  @json.parse(text, reject_duplicate_keys=true) catch {
     _ =>
       raise ArgueError("E_JSON: malformed, duplicate-key or over-nested JSON")
   }
@@ -107,7 +110,10 @@ pub fn parse_response_json(text : String) -> Json raise ArgueError {
   if text.length() > 16000000 {
     raise ArgueError("E_LIMIT: response exceeds sixteen million UTF-16 units")
   }
-  @json.parse(text, max_nesting_depth=64, reject_duplicate_keys=true) catch {
+  guard json_depth_ok(text, 64) else {
+    raise ArgueError("E_RESPONSE: response JSON nesting exceeds 64")
+  }
+  @json.parse(text, reject_duplicate_keys=true) catch {
     _ => raise ArgueError("E_RESPONSE: malformed response JSON")
   }
 }

@@ -1,12 +1,12 @@
 # MoonArgue
 
-MoonBit 原生的有限抽象论证库：输入具有明确身份的理由与有向反驳关系，计算 grounded、complete、preferred、stable 语义、可信／怀疑接受性，以及可独立核查的结构证据。
+MoonBit 原生的有限抽象论证库：输入具有明确身份的理由与有向反驳关系，计算 grounded、complete、preferred、stable、semi-stable、stage、ideal 七类语义、可信／怀疑接受性，以及可独立核查的结构证据。
 
-核心算法、格式解析、请求校验、命令行规划和解释均由 MoonBit 实现。核心库支持 wasm、wasm-gc、JS、Native；文件 CLI 使用 Node.js 的薄 I/O 绑定。当前是本地开发完成版本，尚未公开或发布；`local/moonargue` 是临时命名空间，正式账户由维护者确定。
+核心算法、格式解析、请求校验、命令行规划和解释均由 MoonBit 实现。核心库支持 wasm、wasm-gc、JS、Native；文件 CLI 使用 Node.js 的薄 I/O 绑定。正式命名空间为 `oyjh0381/moonargue`，首个发行版本为 `0.1.0`；[GitHub](https://github.com/oyjh0381/MoonArgue) · [Mooncakes](https://mooncakes.io/docs/oyjh0381/moonargue/0.1.0)。
 
 ## 快速运行
 
-使用 MoonBit 0.10.20（CI 固定为 `0.10.20+65efd5b93`）及 Node.js 22+。Native 后端另需 C 编译器。在已配置 MoonBit PATH 的终端执行以下命令。
+使用 MoonBit 1.0.0-rc1（CI 固定为 `1.0.0-rc1+3c0520448`）及 Node.js 22+。Native 后端另需 C 编译器。在已配置 MoonBit PATH 的终端执行以下命令。
 
 ```sh
 moon check --target all --deny-warn
@@ -27,7 +27,7 @@ Windows 构建可使用仓库内的扩展路径适配器。运行以下命令需
 
 ## 库接口
 
-在调用包的 `moon.pkg` 导入 `"local/moonargue" @argue`，参见可直接编译运行的 examples。尚无注册表版本，因此不提供虚构的 moon add 发布命令。
+在已有工程执行 `moon add oyjh0381/moonargue@0.1.0`，再在调用包的 `moon.pkg` 导入 `"oyjh0381/moonargue" @argue`；参见可直接编译运行的 examples。
 
 ```moonbit
 let model = @argue.NamedFramework::new(
@@ -85,7 +85,7 @@ request 命令接收 version=1 严格请求；jsonl 命令返回含逐行响应�
 
 ## 性能与限制
 
-Grounded 时间、空间为 O(V+E)，完全确定图可线性推出四语义的唯一扩展。一般精确扩展搜索最坏指数级；默认需要枚举的单个框架或弱连通分量上限 128 节点、1,000,000 个确定性步骤、10,000 个候选扩展。节点上限包含该框架内已由 grounded 确定的节点；只有整个框架的 grounded 已稳定时才跳过枚举。步骤不是墙钟时间，构图与预处理不由该计数限制。
+Grounded 时间、空间为 O(V+E)，完全确定图可线性推出七语义的唯一扩展。一般精确扩展搜索最坏指数级；默认需要枚举的单个框架或弱连通分量上限 128 节点、1,000,000 个确定性步骤、10,000 个候选扩展。节点上限包含该框架内已由 grounded 确定的节点；只有整个框架的 grounded 已稳定时才跳过枚举。步骤不是墙钟时间，构图与预处理不由该计数限制。
 
 构建硬上限 100,000 节点、1,000,000 输入边；身份最多 256 UTF-16 单位、合计 4,000,000 单位。文本请求最多 4,000,000 单位、嵌套 64 层；CLI 读入最多 16MB UTF-8。渲染报告最多 10,000 节点／100,000 边／100,000 扩展成员，总输出最多 16,000,000 UTF-16 单位。大图可使用索引库和单目标查询。
 
@@ -93,8 +93,27 @@ Grounded 时间、空间为 O(V+E)，完全确定图可线性推出四语义的�
 
 ## 验证、来源与发布状态
 
-`python tools/count_moonbit.py 4001` 单独统计有效生产 MoonBit，排除测试、示例、绑定、空行、注释与纯结构行。`python tools/verify_cli.py --stress` 使用独立 Python 集合定义做端到端对照，并验证大响应及十万节点分量场景。CI 已配置；远程运行须在授权推送后核实。
+`python tools/count_moonbit.py 4001` 单独统计有效生产 MoonBit，排除测试、示例、绑定、空行、注释与纯结构行。`python tools/verify_cli.py --stress` 使用独立 Python 集合定义做端到端对照，并验证大响应及十万节点分量场景。Linux/Windows 远程运行结果见 [GitHub Actions](https://github.com/oyjh0381/MoonArgue/actions)。
 
 理论依据为 [Dung 1995](https://doi.org/10.1016/0004-3702(94)00041-X)。[TweetyProject](https://www.tweetyproject.org/) 仅作其他生态能力对照，其实现和夹具未复制。代码与合成数据采用 MIT；可选工具层的 Apache-2.0 条款见 [来源与许可](THIRD_PARTY_NOTICES.md)。
 
-与通用 BDD/SAT、图格式交换或优先级规则引擎的核心区别是论证语义、多个扩展、无 stable 扩展及防御证据。有限检索无法证明永久唯一性，正式发布前需复查。当前未设置远程地址、未推送或发布；最终验收的公开仓库、远程 CI 和 Mooncakes 发布条件仍待账户确定及授权后完成。
+与通用 BDD/SAT、图格式交换或优先级规则引擎的核心区别是论证语义、多个扩展、无 stable 扩展及防御证据。有限检索无法证明永久唯一性。[源码与版本](https://github.com/oyjh0381/MoonArgue) 和 [Mooncakes 安装入口](https://mooncakes.io/docs/oyjh0381/moonargue/0.1.0) 对应同一维护账号 `oyjh0381`；第三方求解器及更大外部语料评测仍是独立的后续验收工作。
+
+## 十二月核心扩展
+
+ideal 扩展与可防御的共同结论。两个相互攻击的方案都能反驳一个自攻击的无效异议，共同保障也能反击该异议。Grounded 集合为空，ideal 集合仅包含共同保障。去掉保障的反击后，它仍可能在每个 preferred 扩展中，却不再属于 ideal。
+
+入口为 Framework::ideal、IdealReport::extension、IdealReport::basis。实现边界、复杂度和相关项目差异见 [本期交付说明](docs/december-2026.md)。
+
+有限检索中未发现同等 Dung 契约的直接替代。通用图、SAT/SMT 和参数解析不能替代多个扩展与其接受语义。其他生态已有 [TweetyProject](https://www.tweetyproject.org/)，不声称生态唯一。
+
+    moon run examples/ideal_consensus --target wasm-gc --deny-warn
+
+## 本期预交付目标（2026-12-10）
+
+以 [项目定义与交付合同](docs/delivery-contract.md) 为准：有限 Dung 图的七经典语义、接受性、明确预算状态与可核验证据。Stage 按 range 集合包含极大选择冲突自由集合，SemiStable 的候选必须 complete，Ideal 不能简单等同 preferred 交集。七语义已经贯通库、JSON 请求与 CLI。
+
+    moon run examples/semantic_exchange --deny-warn
+    moon run cmd/main --target js -- solve examples/data/range-case.json --semantics stage
+
+标准模型输入及逐语义预期在 examples/data/range-case.json 与 range-case.expected.json。合同列出十个验收单元，前八项为本地核心预交付，第十项通过公开 CI 和发行安装验收，第九项保留外部更大语料评估目标；不将条目覆盖折算成工作量百分比。

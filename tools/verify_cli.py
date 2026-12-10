@@ -27,23 +27,36 @@ def run(arguments, data=None, expected=0):
 
 
 def extensions(n, attacks):
-    complete, stable = [], []
+    complete, stable, conflict_free, admissible = [], [], [], []
+    ranges = {}
     universe = set(range(n))
     for mask in range(1 << n):
         selected = {i for i in range(n) if mask & (1 << i)}
         attacked = {b for a, b in attacks if a in selected}
         if selected & attacked:
             continue
+        frozen = frozenset(selected)
+        conflict_free.append(frozen)
+        ranges[frozen] = frozen | attacked
         defended = {i for i in range(n)
                     if all(a in attacked for a, b in attacks if b == i)}
+        if selected <= defended:
+            admissible.append(frozen)
         if selected == defended:
             complete.append(frozenset(selected))
         if selected | attacked == universe:
             stable.append(frozenset(selected))
     preferred = [a for a in complete if not any(a < b for b in complete)]
     grounded = frozenset.intersection(*complete)
-    return dict(grounded=[grounded], complete=complete,
-                stable=stable, preferred=preferred)
+    common = frozenset.intersection(*preferred)
+    ideal = frozenset().union(*(s for s in admissible if s <= common))
+    return {"grounded": [grounded], "complete": complete,
+            "stable": stable, "preferred": preferred,
+            "semi-stable": [s for s in complete
+                            if not any(ranges[s] < ranges[t] for t in complete)],
+            "stage": [s for s in conflict_free
+                      if not any(ranges[s] < ranges[t] for t in conflict_free)],
+            "ideal": [ideal]}
 
 
 def verify_oracle(graphs):
@@ -96,6 +109,39 @@ def boundary_checks(stress):
                    semantics="preferred", limits=dict(maxSteps=1))
     stopped = run(["request", "-"], json.dumps(request), expected=2)
     assert not stopped["complete"]
+    for semantics in ("semi-stable", "stage", "ideal"):
+        request["semantics"] = semantics
+        stopped = run(["request", "-"], json.dumps(request), expected=2)
+        assert not stopped["complete"] and not stopped["result"]["extensions"]
+    example = json.loads((ROOT / "examples/data/range-case.json").read_text(encoding="utf-8"))
+    expected = json.loads((ROOT / "examples/data/range-case.expected.json").read_text(encoding="utf-8"))
+    for semantics, family in expected.items():
+        response = run(["solve", "examples/data/range-case.json", "--semantics", semantics])
+        actual = {frozenset(s) for s in response["result"]["extensions"]}
+        assert response["complete"] and actual == {frozenset(s) for s in family}
+    apx = "".join(f"arg({a}).\n" for a in example["arguments"])
+    apx += "".join(f"att({a},{b}).\n" for a, b in example["attacks"])
+    tgf = "\n".join(example["arguments"]) + "\n#\n"
+    tgf += "".join(f"{a} {b}\n" for a, b in example["attacks"])
+    for semantics in ("semi-stable", "stage", "ideal"):
+        for format_name, source in (("apx", apx), ("tgf", tgf)):
+            response = run(["solve", "-", "--format", format_name,
+                            "--semantics", semantics], source)
+            assert {frozenset(s) for s in response["result"]["extensions"]} == {
+                frozenset(s) for s in expected[semantics]}
+        claim = dict(version=1, operation="verify-family", framework=example,
+                     claim=dict(semantics=semantics, extensions=expected[semantics]))
+        result = run(["request", "-"], json.dumps(claim))
+        assert result["complete"]
+        assert result["result"]["soundness"] == result["result"]["completeness"] == "yes"
+    condition = dict(version=1, operation="condition", framework=example,
+                     semantics="stage", required=["d"], forbidden=[])
+    result = run(["request", "-"], json.dumps(condition))
+    assert result["result"]["conditionedFamily"]["extensions"] == [["c", "d"]]
+    # The range-maximal witness is intentionally not an admissible extension.
+    response = run(["explain", "examples/data/range-case.json",
+                    "--semantics", "stage", "--argument", "d"])
+    assert response["result"]["witnessDefence"]["defended"] is False
     proof_request = dict(version=1, operation="certificate", framework=model)
     certificate = run(["request", "-"], json.dumps(proof_request))["result"]
     proof_request.update(operation="verify-certificate", claim=certificate)

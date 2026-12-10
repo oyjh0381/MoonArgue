@@ -5,6 +5,9 @@ pub(all) enum Semantics {
   Complete
   Preferred
   Stable
+  SemiStable
+  Stage
+  Ideal
 }
 
 ///|
@@ -20,6 +23,9 @@ pub fn Semantics::name(self : Semantics) -> String {
     Complete => "complete"
     Preferred => "preferred"
     Stable => "stable"
+    SemiStable => "semi-stable"
+    Stage => "stage"
+    Ideal => "ideal"
   }
 }
 
@@ -30,9 +36,12 @@ pub fn parse_semantics(text : String) -> Semantics raise ArgueError {
     "complete" => Complete
     "preferred" => Preferred
     "stable" => Stable
+    "semi-stable" => SemiStable
+    "stage" => Stage
+    "ideal" => Ideal
     _ =>
       raise ArgueError(
-        "E_SEMANTICS: expected grounded, complete, preferred or stable",
+        "E_SEMANTICS: expected grounded, complete, preferred, stable, semi-stable, stage or ideal",
       )
   }
 }
