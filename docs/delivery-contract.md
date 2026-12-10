@@ -48,7 +48,7 @@ range(S)=S 加上 S 所攻击的节点。SemiStable 从 complete 扩展中选择
 7. 已实现并有回归：独立集合定义核对全部 531 张至多三节点图、四节点抽样、多分量对照、CLI 独立 Python 预言机和完整案例。
 8. 已实现并已完成本地复核：Native/JS/Wasm/Wasm-GC 严格检查、构建、测试、格式/API、包源码与独立消费者。实际次数见本轮私有执行记录，CI 配置不等于远程运行成功。
 9. 待补：固定独立求解器或许可明确的外部语料，对更大结构、真实调用负载和性能进一步交叉评测；未以自写参考模型冒充第三方求解器验证。
-10. 公开交付：GitHub 所有者、当前提交身份和 Mooncakes 发布者均为 `oyjh0381`，模块 `oyjh0381/moonargue@0.1.0`。验收入口为 [默认分支与代码](https://github.com/oyjh0381/MoonArgue)、[远程 CI](https://github.com/oyjh0381/MoonArgue/actions)、[注册表版本](https://mooncakes.io/docs/oyjh0381/moonargue/0.1.0) 和从注册表安装后的独立消费者；不得仅以配置文件替代运行结果。
+10. 公开交付：GitHub 所有者、当前提交身份和 Mooncakes 发布者均为 `oyjh0381`，模块 `oyjh0381/moonargue@0.1.0`。验收入口为 [默认分支与代码](https://github.com/oyjh0381/MoonArgue)、[远程 CI](https://github.com/oyjh0381/MoonArgue/actions)、[注册表版本](https://mooncakes.io/docs/oyjh0381/moonargue@0.1.0) 和从注册表安装后的独立消费者；不得仅以配置文件替代运行结果。
 
 ## 边界、算法与代价
 

@@ -2,7 +2,7 @@
 
 MoonBit 原生的有限抽象论证库：输入具有明确身份的理由与有向反驳关系，计算 grounded、complete、preferred、stable、semi-stable、stage、ideal 七类语义、可信／怀疑接受性，以及可独立核查的结构证据。
 
-核心算法、格式解析、请求校验、命令行规划和解释均由 MoonBit 实现。核心库支持 wasm、wasm-gc、JS、Native；文件 CLI 使用 Node.js 的薄 I/O 绑定。正式命名空间为 `oyjh0381/moonargue`，首个发行版本为 `0.1.0`；[GitHub](https://github.com/oyjh0381/MoonArgue) · [Mooncakes](https://mooncakes.io/docs/oyjh0381/moonargue/0.1.0)。
+核心算法、格式解析、请求校验、命令行规划和解释均由 MoonBit 实现。核心库支持 wasm、wasm-gc、JS、Native；文件 CLI 使用 Node.js 的薄 I/O 绑定。正式命名空间为 `oyjh0381/moonargue`，首个发行版本为 `0.1.0`；[GitHub](https://github.com/oyjh0381/MoonArgue) · [Mooncakes](https://mooncakes.io/docs/oyjh0381/moonargue@0.1.0)。
 
 ## 快速运行
 
@@ -97,7 +97,7 @@ Grounded 时间、空间为 O(V+E)，完全确定图可线性推出七语义的�
 
 理论依据为 [Dung 1995](https://doi.org/10.1016/0004-3702(94)00041-X)。[TweetyProject](https://www.tweetyproject.org/) 仅作其他生态能力对照，其实现和夹具未复制。代码与合成数据采用 MIT；可选工具层的 Apache-2.0 条款见 [来源与许可](THIRD_PARTY_NOTICES.md)。
 
-与通用 BDD/SAT、图格式交换或优先级规则引擎的核心区别是论证语义、多个扩展、无 stable 扩展及防御证据。有限检索无法证明永久唯一性。[源码与版本](https://github.com/oyjh0381/MoonArgue) 和 [Mooncakes 安装入口](https://mooncakes.io/docs/oyjh0381/moonargue/0.1.0) 对应同一维护账号 `oyjh0381`；第三方求解器及更大外部语料评测仍是独立的后续验收工作。
+与通用 BDD/SAT、图格式交换或优先级规则引擎的核心区别是论证语义、多个扩展、无 stable 扩展及防御证据。有限检索无法证明永久唯一性。[源码与版本](https://github.com/oyjh0381/MoonArgue) 和 [Mooncakes 安装入口](https://mooncakes.io/docs/oyjh0381/moonargue@0.1.0) 对应同一维护账号 `oyjh0381`；第三方求解器及更大外部语料评测仍是独立的后续验收工作。
 
 ## 十二月核心扩展
 
