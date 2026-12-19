@@ -38,6 +38,6 @@ Grounded 使用计数器和队列，每条边只在状态转换时处理有限�
 
 检查命令见 [testing.md](testing.md)。CI 配置覆盖 Ubuntu／Windows 与四目标后端；远程执行结果须在推送后核实。
 
-本期模型、十项预交付单元及实例以 [delivery-contract.md](delivery-contract.md) 为准。活动规则以用户指定的十二月官方页面和正式通知核对。当前实际贡献账号与公开地址尚未确定；公开仓库、远程 CI 与对应发行证据尚未建立，不能声称通过正式验收。
+本期模型、十项预交付单元及实例以 [delivery-contract.md](delivery-contract.md) 为准。0.1.0 的公开发行和 CI 证据仅适用于该版本。0.2.0 的索引支持全部七类语义，边界见 [select](protocol.md#select)。
 
 审查报告、申报素材、AI 辅助与汇总材料置于 `.private/`，由 Git 忽略。正式申报书依 1.txt 须人工撰写并控制在一页 Markdown 内；本地事实素材不冒充人工稿。README、协议、领域词汇与架构决策属于软件文档，随源码维护。

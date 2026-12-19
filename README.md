@@ -2,7 +2,7 @@
 
 MoonBit 原生的有限抽象论证库：输入具有明确身份的理由与有向反驳关系，计算 grounded、complete、preferred、stable、semi-stable、stage、ideal 七类语义、可信／怀疑接受性，以及可独立核查的结构证据。
 
-核心算法、格式解析、请求校验、命令行规划和解释均由 MoonBit 实现。核心库支持 wasm、wasm-gc、JS、Native；文件 CLI 使用 Node.js 的薄 I/O 绑定。正式命名空间为 `oyjh0381/moonargue`，首个发行版本为 `0.1.0`；[GitHub](https://github.com/oyjh0381/MoonArgue) · [Mooncakes](https://mooncakes.io/docs/oyjh0381/moonargue@0.1.0)。
+核心算法、格式解析、请求校验、命令行规划和解释均由 MoonBit 实现。核心库支持 wasm、wasm-gc、JS、Native；文件 CLI 使用 Node.js 的薄 I/O 绑定。正式命名空间为 `oyjh0381/moonargue`，本版为 `0.2.0`；[GitHub](https://github.com/oyjh0381/MoonArgue) · [Mooncakes](https://mooncakes.io/docs/oyjh0381/moonargue@0.2.0)。
 
 ## 快速运行
 
@@ -27,7 +27,7 @@ Windows 构建可使用仓库内的扩展路径适配器。运行以下命令需
 
 ## 库接口
 
-在已有工程执行 `moon add oyjh0381/moonargue@0.1.0`，再在调用包的 `moon.pkg` 导入 `"oyjh0381/moonargue" @argue`；参见可直接编译运行的 examples。
+安装时执行 `moon add oyjh0381/moonargue@0.2.0`，再在调用包的 `moon.pkg` 导入 `"oyjh0381/moonargue" @argue`。下方扩展索引从 0.2.0 起可用。文件 CLI 与示例可在 [v0.2.0 源码目录](https://github.com/oyjh0381/MoonArgue/tree/v0.2.0) 运行。
 
 ```moonbit
 let model = @argue.NamedFramework::new(
@@ -58,7 +58,31 @@ let answer = model.query_name(report, "a")
 
 三节点攻击奇环没有 stable 扩展，这不是输入错误。WitnessFound 表示某个查询已证明，不表示扩展族已求尽。截断搜索中的 preferred 候选不会作为有效 preferred 扩展返回。
 
-## 四个完整场景
+## 在大量互斥方案中找出改动最少的组合
+
+80 个部署单元各有一对互斥方案，单元之间没有攻击。Preferred 共有 2⁸⁰ 个扩展。完整枚举在默认上限下返回 `extension-limit`。若只需评审候选或替换旧计划，可以用 `Framework::extension_index` 分别求出每个弱连通分量的扩展，再按需组合。
+
+```moonbit
+let index = model.framework().extension_index(@argue.Preferred)
+let a = @argue.ArgumentSet::from_nodes(2, [0])
+let selected = index.restrict(a, @argue.ArgumentSet::empty(2))
+assert_eq(index.count(), Some(2N))
+assert_eq(index.support_count(0), Some(1N))
+assert_eq(selected.at(0N).unwrap().nodes(), [0])
+assert_eq(index.nearest(a).unwrap().nodes(), [0])
+```
+
+这里的 `model` 沿用上文双节点例子。运行 `moon run examples/portfolio` 可复现 80 对方案的完整场景。要求选 1 且不能选 3 后，余下 2⁷⁸ 种组合。相对原先全部选偶数的方案，只要移除 0、加入 1。调用方可以继续叠加限制或回到原索引重选。
+
+以下命令从申报案例的 stage 扩展中筛选含 d 的方案。唯一结果为 {c,d}，相对 {a} 需要三次成员增删。
+
+```sh
+moon run cmd/main --target js -- select examples/data/range-case.json --semantics stage --argument d --required '["d"]' --members '["a"]' --rank 0
+```
+
+计数和序号以十进制字符串跨 JSON 传递。未完成时计数为 null，已证明无方案时为 "0"。分量内部的搜索仍可能呈指数增长。[可复用索引与请求约定](docs/protocol.md#select)
+
+## 其他应用场景
 
 | 场景 | 上层输入与库的用途 | 运行 |
 | --- | --- | --- |
@@ -95,9 +119,9 @@ Grounded 时间、空间为 O(V+E)，完全确定图可线性推出七语义的�
 
 `python tools/count_moonbit.py 4001` 单独统计有效生产 MoonBit，排除测试、示例、绑定、空行、注释与纯结构行。`python tools/verify_cli.py --stress` 使用独立 Python 集合定义做端到端对照，并验证大响应及十万节点分量场景。Linux/Windows 远程运行结果见 [GitHub Actions](https://github.com/oyjh0381/MoonArgue/actions)。
 
-理论依据为 [Dung 1995](https://doi.org/10.1016/0004-3702(94)00041-X)。[TweetyProject](https://www.tweetyproject.org/) 仅作其他生态能力对照，其实现和夹具未复制。代码与合成数据采用 MIT；可选工具层的 Apache-2.0 条款见 [来源与许可](THIRD_PARTY_NOTICES.md)。
+理论依据为 [Dung 1995](https://doi.org/10.1016/0004-3702(94)00041-X)。验证工具在独立进程调用 [TweetyProject 1.29](https://github.com/TweetyProjectTeam/TweetyProject/releases/tag/v1.29)，核心运行时无 Java 依赖。[来源与许可](THIRD_PARTY_NOTICES.md)
 
-与通用 BDD/SAT、图格式交换或优先级规则引擎的核心区别是论证语义、多个扩展、无 stable 扩展及防御证据。有限检索无法证明永久唯一性。[源码与版本](https://github.com/oyjh0381/MoonArgue) 和 [Mooncakes 安装入口](https://mooncakes.io/docs/oyjh0381/moonargue@0.1.0) 对应同一维护账号 `oyjh0381`；第三方求解器及更大外部语料评测仍是独立的后续验收工作。
+本地对照覆盖 41 张合成图、七语义共 287 组扩展族。逐成员比较，并检查每个论证的两种接受性和所有有效序号。复现步骤、测量范围与工具版本见 [验证说明](docs/testing.md)。
 
 ## 十二月核心扩展
 
@@ -109,11 +133,11 @@ ideal 扩展与可防御的共同结论。两个相互攻击的方案都能反�
 
     moon run examples/ideal_consensus --target wasm-gc --deny-warn
 
-## 本期预交付目标（2026-12-10）
+## 七语义交付与复现
 
 以 [项目定义与交付合同](docs/delivery-contract.md) 为准：有限 Dung 图的七经典语义、接受性、明确预算状态与可核验证据。Stage 按 range 集合包含极大选择冲突自由集合，SemiStable 的候选必须 complete，Ideal 不能简单等同 preferred 交集。七语义已经贯通库、JSON 请求与 CLI。
 
     moon run examples/semantic_exchange --deny-warn
     moon run cmd/main --target js -- solve examples/data/range-case.json --semantics stage
 
-标准模型输入及逐语义预期在 examples/data/range-case.json 与 range-case.expected.json。合同列出十个验收单元，前八项为本地核心预交付，第十项通过公开 CI 和发行安装验收，第九项保留外部更大语料评估目标；不将条目覆盖折算成工作量百分比。
+标准模型输入及逐语义预期在 examples/data/range-case.json 与 range-case.expected.json。请使用 [v0.2.0 发行归档](https://github.com/oyjh0381/MoonArgue/releases/tag/v0.2.0) 中的同版样例与安装包核对。

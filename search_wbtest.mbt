@@ -38,3 +38,23 @@ test "truncation is explicit and preferred candidates are withheld" {
   })
   assert_eq(stopped.completion(), StepLimit)
 }
+
+///|
+test "legal but over-budget components do not turn into input errors" {
+  let g = Framework::new(3, [(1, 2), (2, 1)]).unwrap()
+  let limits = { ..SearchLimits::default(), max_arguments: 1, }
+  for sem in [Complete, Preferred, Stable, SemiStable, Stage, Ideal] {
+    for result in [g.solve(sem, limits~), g.solve_components(sem, limits~)] {
+      assert_eq(result.completion(), ArgumentLimit)
+      assert_eq(result.extension_count(), 0)
+      assert_eq(result.query(1).skeptical(), Unknown)
+    }
+    assert_eq(g.decide(1, sem, Credulous, limits~).verdict(), Unknown)
+  }
+  assert_true(g.solve(Grounded, limits~).is_exhaustive())
+  assert_true(
+    rejects(() => {
+      ignore(g.solve(Preferred, limits={ ..limits, max_arguments: 257, }))
+    }),
+  )
+}

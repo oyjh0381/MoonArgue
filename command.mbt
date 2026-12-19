@@ -11,8 +11,9 @@ pub struct CommandPlan {
 ///|
 pub fn cli_help() -> String {
   [
-    "MoonArgue 0.1.0 — explicit finite argumentation", "Usage: moonargue <command> <file|-> [options]",
-    "Commands: request solve query decide grounded analyze explain convert audit defence reach",
+    "MoonArgue 0.2.0 — explicit finite argumentation", "Usage: moonargue <command> <file|-> [options]",
+    "Commands: request solve query decide select grounded analyze explain convert audit defence reach",
+    "select: --rank DECIMAL (zero-based), --members JSON (nearest baseline), --argument ID (support count)",
     "          patch compare condition compare-semantics certificate verify-certificate verify-family review-labelling jsonl",
     "--format json|apx|tgf       input model format (default json)", "--semantics grounded|complete|preferred|stable|semi-stable|stage|ideal",
     "--argument ID              query, defence or reach target", "--members '[\"ID\"]'       audit/defence argument set as JSON",
@@ -54,7 +55,7 @@ pub fn plan_command(args : Array[String]) -> CommandPlan raise ArgueError {
         if args.is_empty() || args[0] == "--help" {
           cli_help()
         } else {
-          "MoonArgue 0.1.0"
+          "MoonArgue 0.2.0"
         },
       ),
       input: "",
@@ -69,7 +70,7 @@ pub fn plan_command(args : Array[String]) -> CommandPlan raise ArgueError {
       "request", "solve", "query", "grounded", "analyze", "convert", "audit", "defence",
       "reach", "patch", "compare", "condition", "compare-semantics", "certificate",
       "verify-certificate", "verify-family", "review-labelling", "explain", "decide",
-      "jsonl",
+      "jsonl", "select",
     ].contains(operation) {
     raise ArgueError("E_OPTION: unknown command")
   }
@@ -107,6 +108,7 @@ pub fn plan_command(args : Array[String]) -> CommandPlan raise ArgueError {
       "--semantics" => fields["semantics"] = Json::string(value)
       "--strategy" => fields["strategy"] = Json::string(value)
       "--argument" => fields["argument"] = Json::string(value)
+      "--rank" => fields["rank"] = Json::string(value)
       "--members" => fields["members"] = parse_json_text(value)
       "--required" => fields["required"] = parse_json_text(value)
       "--forbidden" => fields["forbidden"] = parse_json_text(value)

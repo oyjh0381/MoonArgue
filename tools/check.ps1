@@ -43,6 +43,7 @@ try {
         @{ Args = @('run', 'examples/review') },
         @{ Args = @('run', 'examples/ideal_consensus') },
         @{ Args = @('run', 'examples/semantic_exchange') },
+        @{ Args = @('run', 'examples/portfolio') },
         @{ Args = @('info') }
     )
     foreach ($check in $checks) {

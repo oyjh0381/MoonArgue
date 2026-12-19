@@ -2,6 +2,7 @@
 package "oyjh0381/moonargue"
 
 import {
+  "moonbitlang/core/bigint",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
@@ -139,6 +140,7 @@ pub fn CommandPlan::input_path(Self) -> String
 #derive(Eq, @debug.Debug)
 pub(all) enum Completion {
   Exhaustive
+  ArgumentLimit
   StepLimit
   ExtensionLimit
   WitnessFound
@@ -202,6 +204,18 @@ pub fn ExtensionAudit::uncovered(Self) -> Array[Int32]
 pub fn ExtensionAudit::undefended(Self) -> Array[(Int32, Int32)]
 pub fn ExtensionAudit::verdict(Self) -> Verdict
 
+pub struct ExtensionIndex {
+  // private fields
+}
+pub fn ExtensionIndex::acceptance(Self, Int32) -> (Verdict, Verdict) raise ArgueError
+pub fn ExtensionIndex::at(Self, @bigint.BigInt) -> ArgumentSet? raise ArgueError
+pub fn ExtensionIndex::completion(Self) -> Completion
+pub fn ExtensionIndex::count(Self) -> @bigint.BigInt?
+pub fn ExtensionIndex::nearest(Self, ArgumentSet) -> ArgumentSet? raise ArgueError
+pub fn ExtensionIndex::restrict(Self, ArgumentSet, ArgumentSet) -> Self raise ArgueError
+pub fn ExtensionIndex::steps(Self) -> Int32
+pub fn ExtensionIndex::support_count(Self, Int32) -> @bigint.BigInt? raise ArgueError
+
 pub struct FamilyComparison {
   // private fields
 }
@@ -238,6 +252,7 @@ pub fn Framework::defended_by(Self, ArgumentSet) -> ArgumentSet raise ArgueError
 pub fn Framework::descendants(Self, Int32) -> Array[Int32] raise ArgueError
 pub fn Framework::edge_count(Self) -> Int32
 pub fn Framework::edges(Self) -> Array[(Int32, Int32)]
+pub fn Framework::extension_index(Self, Semantics, limits? : SearchLimits) -> ExtensionIndex raise ArgueError
 pub fn Framework::grounded(Self) -> Array[Label]
 pub fn Framework::grounded_set(Self) -> ArgumentSet
 pub fn Framework::grounded_trace(Self) -> GroundedTrace

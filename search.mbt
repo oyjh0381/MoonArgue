@@ -28,6 +28,7 @@ pub fn SearchLimits::validate(self : SearchLimits) -> Unit raise ArgueError {
 #derive(Eq, Debug)
 pub(all) enum Completion {
   Exhaustive
+  ArgumentLimit
   StepLimit
   ExtensionLimit
   WitnessFound
@@ -43,6 +44,7 @@ pub extend Completion with Debug::{to_repr}
 pub fn Completion::name(self : Completion) -> String {
   match self {
     Exhaustive => "exhaustive"
+    ArgumentLimit => "argument-limit"
     StepLimit => "step-limit"
     ExtensionLimit => "extension-limit"
     WitnessFound => "witness-found"
@@ -130,7 +132,7 @@ fn Framework::solve_internal(
 ) -> SearchReport raise ArgueError {
   limits.validate()
   if semantics == Ideal {
-    let report = self.ideal(limits~)
+    let report = self.ideal_from_basis(self.solve(Preferred, limits~))
     return {
       graph: self,
       semantics,
@@ -162,7 +164,13 @@ fn Framework::solve_internal(
     }
   }
   if self.size() > limits.max_arguments {
-    raise ArgueError("E_LIMIT: framework exceeds exact-search argument limit")
+    return {
+      graph: self,
+      semantics,
+      completion: ArgumentLimit,
+      results: [],
+      statistics: { steps: 0, leaves: 0, conflicts_pruned: 0, },
+    }
   }
   let phases = Array::make(self.size(), 0)
   let selected = ArgumentSet::empty(self.size())

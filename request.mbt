@@ -2,6 +2,7 @@
 priv enum RequestOperation {
   SolveRequest
   QueryRequest(String)
+  SelectRequest(Selection)
   GroundedRequest
   AnalyzeRequest
   ConvertRequest(String)
@@ -109,7 +110,7 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
   ]
   let has_search = [
     "solve", "query", "audit", "compare", "condition", "compare-semantics", "explain",
-    "decide",
+    "decide", "select",
   ].contains(operation_name)
   if has_search {
     for key in ["semantics", "limits", "strategy"] {
@@ -117,6 +118,10 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
     }
   }
   match operation_name {
+    "select" =>
+      for key in ["argument", "required", "forbidden", "members", "rank"] {
+        allowed.push(key)
+      }
     "decide" => {
       allowed.push("argument")
       allowed.push("mode")
@@ -171,6 +176,7 @@ pub fn request_from_json(value : Json) -> Request raise ArgueError {
     raise ArgueError("E_SCHEMA: strategy applies only to solve and query")
   }
   let operation = match operation_name {
+    "select" => SelectRequest(parse_selection(model, fields))
     "decide" =>
       DecideRequest(
         json_string(required(fields, "argument"), "argument"),
@@ -242,6 +248,15 @@ fn execution(payload : Json, complete : Bool) -> Json {
 pub fn Request::execute(self : Request) -> Json raise ArgueError {
   let model = self.model
   match self.operation {
+    SelectRequest(options) => {
+      let index = model.graph
+        .extension_index(self.semantics, limits=self.limits)
+        .restrict(options.required, options.forbidden)
+      execution(
+        index.selection_json(model, options),
+        index.completion == Exhaustive,
+      )
+    }
     DecideRequest(name, mode) => {
       let decision = model.graph.decide(
         model.require(name),

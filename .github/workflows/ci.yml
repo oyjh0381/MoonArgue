@@ -52,6 +52,19 @@ jobs:
         run: ./tools/check.ps1
       - run: python -B tools/count_moonbit.py 4001
       - run: python -B tools/verify_cli.py --stress
+      - uses: actions/setup-java@v4
+        if: runner.os == 'Linux'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Cross-check seven families against TweetyProject 1.29
+        if: runner.os == 'Linux'
+        run: python -B tools/verify_tweety.py --download
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: tweety-comparisons
+          path: _build/oracle/comparisons.jsonl
       - run: python -B tools/verify_package.py
       - run: git diff --exit-code
       - name: December core integration

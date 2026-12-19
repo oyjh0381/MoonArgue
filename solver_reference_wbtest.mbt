@@ -124,6 +124,16 @@ test "seven semantics and certificates agree with independent small-graph defini
         let actual = g.solve(semantics).extensions().map(set_code)
         actual.sort()
         let expected = reference_extensions(n, edges, semantics)
+        let index = g.extension_index(semantics)
+        check_index(index, expected, n)
+        if n > 1 {
+          let view = index.restrict(
+            ArgumentSet::from_nodes(n, [0]),
+            ArgumentSet::from_nodes(n, [1]),
+          )
+          check_index(view, expected.filter(mask => (mask & 3) == 1), n)
+          assert_eq(index.count(), Some(BigInt::from_int(expected.length())))
+        }
         expected.sort()
         assert_eq(actual, expected)
       }

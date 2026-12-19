@@ -37,7 +37,7 @@ range(S)=S 加上 S 所攻击的节点。SemiStable 从 complete 扩展中选择
 
 ## 预交付清单
 
-清单共有十项，以下状态表示本地验收入口，不是工时百分比。前八项构成可消费的核心预交付；第九项保留独立外部评测目标，第十项由公开发行流程验收。
+清单共有十项。2026-12-19 在 0.2.0 源码上复核前八项并完成第九项独立对照。第十项按实际发行版本分别核对。
 
 1. 已实现并有回归：不可变命名/索引模型、构造预算、Unicode 身份、重复边和自攻击规则。
 2. 已实现并有回归：七语义统一 Semantics、解析、求解、直接与弱连通分量策略；困难语义未因预算而被删除。
@@ -47,8 +47,10 @@ range(S)=S 加上 S 所攻击的节点。SemiStable 从 complete 扩展中选择
 6. 已实现并有回归：JSON/APX/identity-only TGF、JSON 请求/JSONL、Node CLI，七语义全路径与明确退出码。
 7. 已实现并有回归：独立集合定义核对全部 531 张至多三节点图、四节点抽样、多分量对照、CLI 独立 Python 预言机和完整案例。
 8. 已实现并已完成本地复核：Native/JS/Wasm/Wasm-GC 严格检查、构建、测试、格式/API、包源码与独立消费者。实际次数见本轮私有执行记录，CI 配置不等于远程运行成功。
-9. 待补：固定独立求解器或许可明确的外部语料，对更大结构、真实调用负载和性能进一步交叉评测；未以自写参考模型冒充第三方求解器验证。
-10. 公开交付：GitHub 所有者、当前提交身份和 Mooncakes 发布者均为 `oyjh0381`，模块 `oyjh0381/moonargue@0.1.0`。验收入口为 [默认分支与代码](https://github.com/oyjh0381/MoonArgue)、[远程 CI](https://github.com/oyjh0381/MoonArgue/actions)、[注册表版本](https://mooncakes.io/docs/oyjh0381/moonargue@0.1.0) 和从注册表安装后的独立消费者；不得仅以配置文件替代运行结果。
+9. 已本地复核。固定 TweetyProject 1.29，使用独立 JVM 和 Node.js CLI 对照 41 张不同的图，覆盖自攻击、奇环、多分量、非空 ideal 和 preferred 交集不可容许。287 组完整扩展族、2,016 个论证的两种接受性及 1,614 次索引请求核对通过，未完成和失败均为 0。每组保存规模、预算、时间、内存及退出码。[复现方法和测量口径](testing.md)。样本为合成图，实际调用经过文件 CLI 和 JSONL。生产负载仍需按使用场景另测。
+10. 公开交付：GitHub 所有者、当前提交身份和 Mooncakes 发布者均为 `oyjh0381`，模块 `oyjh0381/moonargue@0.2.0`。验收入口为 [默认分支与代码](https://github.com/oyjh0381/MoonArgue)、[远程 CI](https://github.com/oyjh0381/MoonArgue/actions)、[注册表版本](https://mooncakes.io/docs/oyjh0381/moonargue@0.2.0) 和从注册表安装后的独立消费者；不得仅以配置文件替代运行结果。
+
+0.2.0 的新增交付包括精确计数、按论证统计支持数、条件索引复用、按序号选取以及最少改动方案。合法图超过搜索节点上限时返回 `argument-limit`，直接求 ideal 采用原图上的 preferred 基础，分量策略分别应用节点上限。版本核对以 [v0.2.0](https://github.com/oyjh0381/MoonArgue/releases/tag/v0.2.0) 的提交、同一提交的 Actions 结果和注册表安装源码为准。
 
 ## 边界、算法与代价
 

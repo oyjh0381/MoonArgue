@@ -16,6 +16,7 @@ order follows declarations; no normalization or entity matching occurs.
 | Operation | Additional fields | Behavior |
 | --- | --- | --- |
 | solve | semantics?, limits?, strategy? | Extensions and acceptance summary |
+| select | semantics?, limits?, required?, forbidden?, argument?, rank?, members? | Index, filter, count and retrieve solutions |
 | query | argument, semantics?, limits?, strategy? | Both acceptance modes and evidence |
 | decide | argument, mode, semantics?, limits? | One mode; stops on decisive witnesses |
 | grounded | none | Labels, defence witnesses and ranks |
@@ -75,3 +76,55 @@ percent line comments, ASCII bare identifiers and single-quoted Unicode names
 with quote/backslash escapes. DOT is output-only. JSON uses deterministic
 MoonBit string key ordering and normalized number representations; it does not
 claim RFC 8785 conformance. Output and input size limits are independent.
+
+## Select
+
+```json
+{"version":1,"operation":"select","semantics":"preferred","framework":{"arguments":["a","b"],"attacks":[["a","b"],["b","a"]]},"required":["a"],"argument":"a","members":["b"],"rank":"0"}
+```
+
+The result has count "1", supportCount "1", both verdicts "yes", extension
+["a"], nearest ["a"] and changes 2. All options below can be combined.
+
+- required and forbidden select original extensions with every required
+  argument and no forbidden argument. Both default to empty. Overlap, duplicate
+  identities in one list and unknown names are errors. In the library,
+  `ExtensionIndex::restrict` returns a new view and preserves the original.
+- argument requests supportCount (extensions containing that argument)
+  and both acceptance modes. These are exact counts, with no assumed probability.
+- rank is a zero-based decimal string of 1–30,103 digits, no leading zeros
+  except "0". CLI accepts --rank. Out-of-range returns extension null.
+  Weak components are ordered by smallest original index. Within each,
+  use local solver order after filtering. The last factor changes fastest.
+  Rank depends on identities, declaration order, solver version and conditions.
+- members is a baseline, even if inconsistent. nearest minimizes the number
+  of additions plus removals (changes). Ties return the lowest rank.
+
+Counts are decimal strings. An empty family gives count "0", no-extensions,
+and null for requested extension, nearest and changes. An empty graph has
+one empty extension, so rank "0" yields []. If the search was truncated,
+count, requested counts and selections are null, verdicts are unknown,
+complete is false and the CLI exits 2. Check completion before using an index.
+
+The index uses the original semantics within each weak component. No attack
+crosses components, so each admissibility and defence test is local. A strict
+increase in a set or its range is possible exactly when some factor can be
+strictly increased while leaving the others fixed. The preferred intersection
+and its greatest admissible subset also decompose. Counts multiply and edit
+distances add. No independence is assumed between SCCs sharing an attack.
+
+With component sizes nᵢ and kᵢ local answers, an index retains O(V + Σ kᵢ
+ceil(nᵢ/32)) words beyond the graph and search workspace. Building support
+metadata, filtering and minimizing distance each take O(V + Σ nᵢ kᵢ) work
+after local solving. An acceptance query uses a constant number of lookups.
+Support count divides the full count by the local factor size and multiplies
+by local hits. Rank lookup scans the components and lifts one selection each.
+Big integer arithmetic and decimal conversion add costs depending on bit length.
+
+All search operations distinguish a valid graph exceeding maxArguments
+(argument-limit, exit 2) from invalid limit values or construction failures
+(exit 1). For select, maxSteps is shared across local search and one step
+per stored factor. maxExtensions caps candidates per search and the sum of
+retained choices in factors with more than one alternative. Singleton factors
+need no branching quota. The potentially much larger product is never stored.
+Index post-processing and lookup do not consume DFS steps.

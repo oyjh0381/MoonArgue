@@ -74,8 +74,9 @@ def verify_oracle(graphs):
         assert len(rows) == len(expected)
         for row, (family, names) in zip(rows, expected):
             assert row["ok"] and row["complete"]
-            actual = {frozenset(names.index(x) for x in e)
-                      for e in row["result"]["extensions"]}
+            entries = row["result"]["extensions"]
+            actual = {frozenset(names.index(x) for x in e) for e in entries}
+            assert len(actual) == len(entries) and all(len(e) == len(set(e)) for e in entries)
             assert actual == set(family), (pending[0], actual, family)
         checked += len(rows)
         pending.clear()
@@ -105,6 +106,29 @@ def boundary_checks(stress):
     run(["jsonl", "-"], "{}\n", expected=1)
     run(["solve", "-", "--format", "tgf"], "a display\n#\n", expected=1)
     model = dict(arguments=["a", "b"], attacks=[["a", "b"], ["b", "a"]])
+    for op in ("query", "select"):
+        stopped = run([op, "-", "--semantics", "preferred", "--argument", "a",
+                       "--max-arguments", "1"], json.dumps(model), expected=2)
+        assert stopped["ok"] and not stopped["complete"]
+        assert stopped["result"]["completion"] == "argument-limit"
+    selected = run(["select", "-", "--semantics", "preferred", "--argument", "a",
+                    "--required", '["a"]', "--members", '["b"]', "--rank", "0"], json.dumps(model))
+    answer = selected["result"]
+    assert answer["count"] == answer["supportCount"] == "1"
+    assert answer["nearest"] == answer["extension"] == ["a"] and answer["changes"] == 2
+    for rank in ["-1", "01", "1.5", "", "1" * 30104]:
+        run(["select", "-", "--rank", rank], json.dumps(model), expected=1)
+    run(["select", "-", "--required", '["b"]', "--forbidden", '["b"]'], json.dumps(model), expected=1)
+    run(["solve", "-", "--rank", "0"], json.dumps(model), expected=1)
+    run(["select", "-", "--max-arguments", "257"], json.dumps(model), expected=1)
+    pairs = [f"x{i}" for i in range(160)]
+    product = dict(arguments=pairs, attacks=[[a, pairs[i ^ 1]] for i, a in enumerate(pairs)])
+    large_rank = run(["select", "-", "--semantics", "preferred", "--rank", str(2**80-1),
+                      "--argument", "x1"], json.dumps(product))["result"]
+    assert large_rank["count"] == str(2**80) and large_rank["supportCount"] == str(2**79)
+    assert large_rank["extension"] == pairs[::2]
+    full = run(["solve", "-", "--semantics", "preferred"], json.dumps(product), expected=2)
+    assert full["result"]["completion"] == "extension-limit" and not full["result"]["extensions"]
     request = dict(version=1, operation="solve", framework=model,
                    semantics="preferred", limits=dict(maxSteps=1))
     stopped = run(["request", "-"], json.dumps(request), expected=2)
@@ -123,10 +147,11 @@ def boundary_checks(stress):
     apx += "".join(f"att({a},{b}).\n" for a, b in example["attacks"])
     tgf = "\n".join(example["arguments"]) + "\n#\n"
     tgf += "".join(f"{a} {b}\n" for a, b in example["attacks"])
-    for semantics in ("semi-stable", "stage", "ideal"):
+    for semantics in expected:
         for format_name, source in (("apx", apx), ("tgf", tgf)):
             response = run(["solve", "-", "--format", format_name,
                             "--semantics", semantics], source)
+            assert response["complete"] and len(response["result"]["extensions"]) == len(expected[semantics])
             assert {frozenset(s) for s in response["result"]["extensions"]} == {
                 frozenset(s) for s in expected[semantics]}
         claim = dict(version=1, operation="verify-family", framework=example,

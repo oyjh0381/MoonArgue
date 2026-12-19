@@ -1,7 +1,14 @@
 # Reproducible validation
 
-Use MoonBit 0.10.20 and Node.js 22+. No third-party registry or Python packages
-are needed. Native tests require a C compiler.
+MoonArgue 0.2.0 targets MoonBit compiler/Core 1.0.0-rc1+3c0520448,
+Node.js 22+ and Python 3.11. The native backend needs a C compiler. Only the
+optional external comparison requires a JDK and third-party JARs.
+
+## Project checks
+
+On Windows with MSVC Build Tools run `./tools/check.ps1`. The included
+Apache-2.0 adapter normalizes Windows paths for individual compiler tools
+and restores process settings at exit. On Linux run the following commands.
 
 ```sh
 moon fmt --check
@@ -9,47 +16,83 @@ moon check --target all --deny-warn
 moon test --target all --deny-warn
 moon build --target all --deny-warn
 moon info
-git diff --exit-code
-python tools/count_moonbit.py 4001
-python tools/verify_cli.py --stress
-moon run examples/configuration
-moon run examples/alarms
-moon run examples/knowledge
-moon run examples/review
-python tools/verify_package.py
+for name in basic configuration alarms knowledge review ideal_consensus semantic_exchange portfolio
+do
+  moon run examples/$name
+done
 ```
 
-On Windows run ./tools/check.ps1 or ./tools/windows/moon.ps1 with the
-desired arguments. The included Apache-2.0 path adapter requires MSVC Build
-Tools. It normalizes DOS extended paths only at the official compiler/formatter
-process boundary, without rewriting sources or replacing installed tools.
-Overrides are process-local and restored afterward. Set PATH to MoonBit bin
-before using moon.ps1.
+After building on either platform run the following checks.
 
-The source counter separates production, tests, examples and multiline JS
-bindings. Blank/comment-only/structural-only lines and generated interfaces
-do not count toward production. Unsupported block-comment syntax is rejected.
+```sh
+python -B tools/count_moonbit.py 4001
+python -B tools/verify_cli.py --stress
+python -B tools/verify_package.py
+```
 
-The unit suite enumerates every directed graph of 0–3 nodes (531 graphs).
-All four semantics are compared with independent direct Boolean definitions;
-grounded is also compared with characteristic-function iteration. Regressions
-cover odd cycles, preferred maximality, truncation, graph provenance, duplicate
-keys, malformed formats, split surrogate pairs and responses larger than the
-request limit.
+The unit oracle covers all 531 labelled graphs with 0–3 nodes and 240
+four-node samples. The smaller exhaustive set also checks indexed families,
+support counts, nearest solutions and restrictions. Python independently
+evaluates 200 graphs (seed 463) with seven semantics and two strategies,
+giving 2,800 CLI comparisons. Additional probes cover 100,000 arguments,
+JSONL failures, all seven APX/TGF and JSON reference results, certificate
+round trips, Unicode and large responses.
 
-The Python CLI oracle uses seed 463 and generates 200 graphs of 0–6 nodes.
-Four semantics and direct/component strategies produce 1,600 comparisons.
-Optional stress checks include a 100,000-node graph with one mutual-attack
-component. Other checks cover invalid UTF-8, readonly paths with spaces,
-large legal responses, JSONL error exits and certificate round trips.
+The package check compares the ZIP contents with the working files and runs
+a separate consumer against extracted sources on four backends. This uses
+a local workspace and establishes no registry result for the published package.
 
-Local verification on 2026-11-14 used moonc 0.10.20+65efd5b93 and Node.js
-24.19.0. Check, build and all 55 tests passed on each of the four backends.
-All five examples ran successfully. The CLI oracle passed 1,600 comparisons
-and the stress checks. The 112-file archive passed extracted-source checking
-and execution through an independent offline consumer. The UTF-16 framing
-regression exercises every split position, including the middle of a surrogate
-pair, to preserve text received across separate chunks.
+## Independent solver
 
-These are local evidence, not a claim that remote CI has run. No remote or
-publishing credentials are configured.
+Install a JDK 21 with both java and javac on PATH. From the repository root run
+
+```sh
+python -B tools/verify_tweety.py --download
+```
+
+The first run retrieves seven [TweetyProject 1.29](https://github.com/TweetyProjectTeam/TweetyProject/releases/tag/v1.29)
+artifacts from Maven Central and checks all SHA-256 digests. Windows uses
+curl.exe. Omit --download to reuse the verified cache. With a Java 21 runtime
+only, the harness also accepts the pinned Eclipse ECJ 3.39.0 compiler at
+`_build/oracle/ecj.jar`. See [license declarations](../THIRD_PARTY_NOTICES.md).
+
+The fixture generator supplies 13 structural examples and 28 seeded graphs
+(seed 202612). It includes the empty graph, self-attacks, odd cycles, disconnected
+choices and two consensus graphs that differ by exactly one defence edge.
+One has empty grounded and non-empty ideal. The other has a non-empty
+preferred intersection but empty ideal. The Java adapter builds DungTheory
+objects and calls the seven Simple reasoners directly. No MoonArgue solver
+logic is shared with Java.
+
+Each entry in `_build/oracle/comparisons.jsonl` contains its input, node and
+edge counts, limits, expected family, response, status and process exit codes.
+Families are sorted without removing duplicates. The harness also derives
+both acceptance verdicts from the independent family using MoonArgue's
+explicit no-extensions convention. An incomplete or different family fails
+the run. A missing Java result or unsuccessful compiler/JVM exit aborts it.
+A second pass uses batches of at most 64 JSONL requests to reconstruct every
+indexed family by rank, test the first unavailable rank, and check support
+and nearest distance. The Linux CI job retains the comparison file as an artifact.
+
+The Java batch uses a 512 MiB heap cap. tweety_ns times getModels, and
+heap_used_bytes samples the shared JVM heap after each call. elapsed_ns
+measures a fresh Node CLI process including startup and I/O. peak_rss_kib
+is the process high-water RSS from Node. These measurements have different
+scopes and cannot establish a relative speedup.
+
+## Local results for version 0.2.0
+
+Windows, 2026-12-19, moon 0.1.20261126, compiler/Core as above, Node 24.19.0,
+Python 3.11.8, Temurin 21.0.8, ECJ 3.39.0. All 70 tests passed on each of Wasm,
+Wasm-GC, JS and Native. The eight examples ran. Tweety matched 287 of 287
+families on 41 synthetic graphs (0–12 nodes, 0–85 edges), including 25 cases
+with zero extensions. No incomplete or failed comparisons. The 1,614 index
+requests covered all 1,327 extensions and 287 past-end ranks.
+In one run the median Node elapsed time was 74.16 ms, with a maximum peak
+RSS of 47,624 KiB. Timings depend on the machine and load.
+
+For a separate scale check, 80 independent pairs yield 2^80 preferred
+extensions. The default materializing solver stops at its extension cap.
+The index stores 160 local choices and completes in 1,680 charged steps.
+This demonstrates the effect of independence. A single hard connected
+component can still exhaust its search budget.

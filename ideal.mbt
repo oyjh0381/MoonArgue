@@ -21,7 +21,14 @@ pub fn Framework::ideal(
   self : Framework,
   limits~ : SearchLimits = SearchLimits::default(),
 ) -> IdealReport raise ArgueError {
-  let basis = self.solve_components(Preferred, limits~)
+  self.ideal_from_basis(self.solve_components(Preferred, limits~))
+}
+
+///|
+fn Framework::ideal_from_basis(
+  self : Framework,
+  basis : SearchReport,
+) -> IdealReport raise ArgueError {
   if !basis.is_exhaustive() {
     return { extension: None, basis, }
   }
