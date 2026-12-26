@@ -91,6 +91,8 @@ def check_selections(graphs, oracle):
     pending, targets, returned = [], [], {}
     checked = 0
 
+    member_ranks = {}
+
     def flush():
         nonlocal checked
         envelope = run(["jsonl", "-"], "\n".join(map(json.dumps, pending)))
@@ -108,16 +110,23 @@ def check_selections(graphs, oracle):
             elif result["extension"] is not None:
                 raise ValueError((key, "rank past end"))
             if rank == 0:
+                member_ranks[key] = result["memberRank"]
                 if n and result["supportCount"] != str(sum(0 in e for e in expected)):
                     raise ValueError((key, "support"))
                 if expected:
                     baseline = set(range(0, n, 2))
                     closest = sorted(names.index(x) for x in result["nearest"])
                     distance = min(len(set(e) ^ baseline) for e in expected)
+                    minima = [e for e in expected if len(set(e) ^ baseline) == distance]
+                    if result["nearestCount"] != str(len(minima)):
+                        raise ValueError((key, "minimum-edit multiplicity"))
+                    if n and result["nearestSupportCount"] != str(sum(0 in e for e in minima)):
+                        raise ValueError((key, "minimum-edit support"))
                     if (closest not in expected or len(set(closest) ^ baseline) != distance
                             or result["changes"] != distance):
                         raise ValueError((key, "nearest"))
-                elif result["nearest"] is not None or result["changes"] is not None:
+                elif (result["nearest"] is not None or result["changes"] is not None
+                      or result["nearestCount"] != "0" or result["memberRank"] is not None):
                     raise ValueError((key, "empty family"))
         checked += len(rows)
         pending.clear()
@@ -144,6 +153,10 @@ def check_selections(graphs, oracle):
         flush()
     for key, actual in returned.items():
         n = graphs[key[0]][0]
+        members = list(range(0, n, 2))
+        rank = str(actual.index(members)) if members in actual else None
+        if member_ranks[key] != rank:
+            raise ValueError((key, "inverse rank"))
         if canonical(actual, n) != canonical(oracle[key][2], n):
             raise ValueError((key, "ranked family"))
     print(dict(selection_requests=checked, indexed_families=len(returned)))

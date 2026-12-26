@@ -245,8 +245,85 @@ pub fn ExtensionIndex::at(
 }
 
 ///|
-/// Minimize symmetric difference to any baseline. Distances add across
-/// independent components. First local minima give the lowest rank on ties.
+/// Inverse of at() within this filtered index. None means no match on an
+/// exhaustive index. Inspect completion() to distinguish an unfinished search.
+pub fn ExtensionIndex::rank_of(
+  self : ExtensionIndex,
+  candidate : ArgumentSet,
+) -> BigInt? raise ArgueError {
+  self.graph.require_set(candidate)
+  guard self.total is Some(total) && total > 0N else { return None }
+  let mut rank = 0N
+  for factor in self.factors {
+    let mut digit = -1
+    for index, choice in factor.choices {
+      let mut same = true
+      for pos, node in factor.nodes {
+        if choice.member_unchecked(pos) != candidate.member_unchecked(node) {
+          same = false
+          break
+        }
+      }
+      if same {
+        digit = index
+        break
+      }
+    }
+    if digit < 0 {
+      return None
+    }
+    if factor.choices.length() > 1 {
+      rank = rank * BigInt::from_int(factor.choices.length()) +
+        BigInt::from_int(digit)
+    }
+  }
+  Some(rank)
+}
+
+///|
+/// Distances add over disjoint factors. Retain the original order on ties.
+fn Factor::minima(self : Factor, baseline : ArgumentSet, all : Bool) -> Factor {
+  if self.choices.length() <= 1 {
+    return self
+  }
+  let mut minimum = self.nodes.length() + 1
+  let choices = []
+  for choice in self.choices {
+    let mut distance = 0
+    for pos, node in self.nodes {
+      if choice.member_unchecked(pos) != baseline.member_unchecked(node) {
+        distance += 1
+        if distance > minimum {
+          break
+        }
+      }
+    }
+    if distance < minimum {
+      minimum = distance
+      choices.clear()
+      choices.push(choice)
+    } else if all && distance == minimum {
+      choices.push(choice)
+    }
+  }
+  { nodes: self.nodes, choices, }
+}
+
+///|
+/// A reusable index of every minimum-edit solution, including ties.
+/// Further restrictions filter these minima without re-optimizing.
+pub fn ExtensionIndex::nearest_index(
+  self : ExtensionIndex,
+  baseline : ArgumentSet,
+) -> ExtensionIndex raise ArgueError {
+  self.graph.require_set(baseline)
+  guard self.total is Some(total) && total > 0N else { return self }
+  let factors = self.factors.map(factor => factor.minima(baseline, true))
+  make_index(self.graph, self.semantics, Exhaustive, self.steps, factors)
+}
+
+///|
+/// First local minima give the lowest mixed-radix rank on ties.
 pub fn ExtensionIndex::nearest(
   self : ExtensionIndex,
   baseline : ArgumentSet,
@@ -255,21 +332,7 @@ pub fn ExtensionIndex::nearest(
   guard self.total is Some(total) && total > 0N else { return None }
   let result = ArgumentSet::empty(self.graph.size())
   for factor in self.factors {
-    let mut best = 0
-    let mut minimum = factor.nodes.length() + 1
-    for index, choice in factor.choices {
-      let mut distance = 0
-      for pos, node in factor.nodes {
-        if choice.member_unchecked(pos) != baseline.member_unchecked(node) {
-          distance += 1
-        }
-      }
-      if distance < minimum {
-        minimum = distance
-        best = index
-      }
-    }
-    factor.append(best, result)
+    factor.minima(baseline, false).append(0, result)
   }
   Some(result)
 }

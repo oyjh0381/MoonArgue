@@ -4,6 +4,12 @@ MoonBit 原生的有限抽象论证库：输入具有明确身份的理由与有
 
 核心算法、格式解析、请求校验、命令行规划和解释均由 MoonBit 实现。核心库支持 wasm、wasm-gc、JS、Native；文件 CLI 使用 Node.js 的薄 I/O 绑定。正式命名空间为 `oyjh0381/moonargue`，本版为 `0.2.0`；[GitHub](https://github.com/oyjh0381/MoonArgue) · [Mooncakes](https://mooncakes.io/docs/oyjh0381/moonargue@0.2.0)。
 
+## 主分支新增的方案复核接口
+
+用 `index.rank_of(candidate)` 找回方案在当前条件下的序号，再用 `at` 复取。更换条件后要重新定位。`nearest_index(baseline)` 保留全部并列最少改动的方案，可继续查支持数、接受性或按序号读取。先限定再求最近会重新优化，先求最近再筛选只会缩小已有最优集。两个操作都复用已求解的分量。
+
+在 `examples/portfolio` 中只配置前两个单元，其余 78 个单元各有两个等价选择，得到 2⁷⁸ 个并列解。JSON 和 CLI 的 `select` 返回字段见[协议](docs/protocol.md)。这些接口尚未随 0.2.0 发行。
+
 ## 快速运行
 
 使用 MoonBit 1.0.0-rc1（CI 固定为 `1.0.0-rc1+3c0520448`）及 Node.js 22+。Native 后端另需 C 编译器。在已配置 MoonBit PATH 的终端执行以下命令。

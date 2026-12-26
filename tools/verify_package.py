@@ -71,6 +71,8 @@ consumer.mkdir()
   assert_eq(index.count(), Some(2N))
   assert_eq(index.support_count(0), Some(1N))
   assert_eq(index.nearest(a).unwrap().nodes(), [0])
+  assert_eq(index.rank_of(index.at(1N).unwrap()),Some(1N))
+  assert_eq(index.nearest_index(@argue.ArgumentSet::empty(2)).count(),Some(2N))
   assert_eq(index.restrict(a, @argue.ArgumentSet::empty(2)).at(0N).unwrap().nodes(), [0])
   for sem in [@argue.Grounded, @argue.Complete, @argue.Preferred, @argue.Stable,
               @argue.SemiStable, @argue.Stage, @argue.Ideal] {

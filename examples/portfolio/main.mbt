@@ -19,6 +19,16 @@ fn main raise {
   assert_eq(nearest.difference(baseline).nodes(), [1])
   assert_eq(baseline.difference(nearest).nodes(), [0])
   assert_true(graph.is_stable(options.at(0N).unwrap()))
+  let rank = options.rank_of(nearest).unwrap()
+  assert_eq(options.at(rank).unwrap().nodes(), nearest.nodes())
+  assert_eq(options.rank_of(baseline), None)
+  // With only two units configured, the other 78 have two equally good choices.
+  let partial = @argue.ArgumentSet::from_nodes(160, [1, 2])
+  let repairs = options.nearest_index(partial)
+  assert_eq(repairs.count(), options.count())
+  assert_eq(repairs.support_count(4), options.support_count(4))
+  assert_eq(repairs.acceptance(2), (@argue.Yes, @argue.Yes))
+  println("Equally close completions: " + repairs.count().unwrap().to_string())
   println("Preferred plans: " + all.count().unwrap().to_string())
   println("After fixing two units: " + options.count().unwrap().to_string())
   println(

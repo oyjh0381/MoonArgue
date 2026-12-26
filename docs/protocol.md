@@ -99,6 +99,12 @@ The result has count "1", supportCount "1", both verdicts "yes", extension
   Rank depends on identities, declaration order, solver version and conditions.
 - members is a baseline, even if inconsistent. nearest minimizes the number
   of additions plus removals (changes). Ties return the lowest rank.
+  With members, memberRank is that baseline's decimal rank in the filtered
+  index, or null if absent or unknown. nearestCount counts all tied minima.
+  If argument is also supplied, nearestSupportCount counts minima containing
+  that argument. Both counts are decimal strings, "0" for no extensions and
+  null for an unfinished search. On the example above they are "1" and "1",
+  while memberRank is null. The rank belongs to this exact index.
 
 Counts are decimal strings. An empty family gives count "0", no-extensions,
 and null for requested extension, nearest and changes. An empty graph has

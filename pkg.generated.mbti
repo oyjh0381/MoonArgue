@@ -212,6 +212,8 @@ pub fn ExtensionIndex::at(Self, @bigint.BigInt) -> ArgumentSet? raise ArgueError
 pub fn ExtensionIndex::completion(Self) -> Completion
 pub fn ExtensionIndex::count(Self) -> @bigint.BigInt?
 pub fn ExtensionIndex::nearest(Self, ArgumentSet) -> ArgumentSet? raise ArgueError
+pub fn ExtensionIndex::nearest_index(Self, ArgumentSet) -> Self raise ArgueError
+pub fn ExtensionIndex::rank_of(Self, ArgumentSet) -> @bigint.BigInt? raise ArgueError
 pub fn ExtensionIndex::restrict(Self, ArgumentSet, ArgumentSet) -> Self raise ArgueError
 pub fn ExtensionIndex::steps(Self) -> Int32
 pub fn ExtensionIndex::support_count(Self, Int32) -> @bigint.BigInt? raise ArgueError

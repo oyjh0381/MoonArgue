@@ -92,7 +92,13 @@ fn ExtensionIndex::selection_json(
     fields["extension"] = named_optional_set(model, self.at(rank))
   }
   if options.baseline is Some(baseline) {
-    let closest = self.nearest(baseline)
+    let ties = self.nearest_index(baseline)
+    let closest = ties.at(0N)
+    fields["memberRank"] = exact_count(self.rank_of(baseline))
+    fields["nearestCount"] = exact_count(ties.count())
+    if options.target is Some(node) {
+      fields["nearestSupportCount"] = exact_count(ties.support_count(node))
+    }
     fields["nearest"] = named_optional_set(model, closest)
     fields["changes"] = match closest {
       Some(set) =>
